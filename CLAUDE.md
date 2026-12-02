@@ -67,7 +67,12 @@ emulator profile is `medium_phone`; boot it headless with
 - **Modifier semantics** (`input/ModifierState.kt`, `ime/KeyboardController.kt`): tap arms for one
   key, double tap or long press locks, holding and tapping another key chords; modifiers persist
   across layer switches and reset only on a new field. Ctrl+A/C/V/X in ordinary text fields use
-  `performContextMenuAction`; in `TYPE_NULL` fields (terminals) they stay key events. The wide
+  `performContextMenuAction`; in `TYPE_NULL` fields (terminals) they stay key events.
+  A `TYPE_NULL` field (`InputDispatcher.terminal`: a terminal, Parsec) usually keeps no text, so
+  Backspace and Fn+Backspace are key events there too, and `sendKey` presses Ctrl, Alt, Shift and
+  Meta themselves around the key and releases them after it, even when locked: a remote desktop
+  does not read the meta state. Ordinary text fields never get a modifier key on its own, because
+  Android's text fields take one for a sticky Alt or Shift. The wide
   board has one of each: Fn on the left, Alt and Ctrl on the right; Meta is its own key only
   without the globe, and otherwise Fn+Alt (`KeyboardController.modifierFor`: a press resolves it
   once by key id, and Fn is spent on it, unless locked).
