@@ -1038,6 +1038,11 @@ class KeyboardController(
      */
     fun onKeyRepeat(key: Key): Boolean {
         if (repeatField != startsAndRestarts) return false
+        // As a tap does: Ctrl+Backspace held deletes a word per tick. Fn is the forward delete below.
+        if (key.action == KeyAction.Backspace && modifiers.anyMetaActive && !fnActive) {
+            dispatcher.sendKey(KeyEvent.KEYCODE_DEL, modifiers.metaState())
+            return true
+        }
         if (key.action == KeyAction.Backspace) {
             if (fnActive) dispatcher.forwardDelete() else dispatcher.backspace()
             return true

@@ -267,6 +267,36 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun `backspace held with ctrl on repeats ctrl backspace, and plain again once ctrl is off`() {
+        val backspace = Key("backspace", KeyAction.Backspace, repeats = true)
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        controller.onKey(ctrl)
+        controller.onRepeatPressStart()
+        assertTrue(controller.onKeyRepeat(backspace))
+        assertTrue(controller.onKeyRepeat(backspace))
+        assertEquals(listOf(KeyEvent.KEYCODE_DEL to ctrlMeta, KeyEvent.KEYCODE_DEL to ctrlMeta), port.keys)
+        assertTrue(port.deletions.isEmpty())
+
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        controller.onRepeatPressStart()
+        assertTrue(controller.onKeyRepeat(backspace))
+        assertEquals(listOf(1 to 0), port.deletions)
+        assertEquals(2, port.keys.size)
+    }
+
+    @Test
+    fun `fn wins over ctrl for a held backspace, as it does for a tapped one`() {
+        val backspace = Key("backspace", KeyAction.Backspace, repeats = true)
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        controller.onKey(ctrl)
+        controller.onKey(fn)
+        controller.onRepeatPressStart()
+        assertTrue(controller.onKeyRepeat(backspace))
+        assertEquals(listOf(0 to 1), port.deletions)
+        assertTrue(port.keys.isEmpty())
+    }
+
+    @Test
     fun `developer strip arrow keys repeat on hold`() {
         val up = DeveloperStrip.keys.first { it.label == "up" }
         val down = DeveloperStrip.keys.first { it.label == "down" }
