@@ -204,8 +204,14 @@ class KeyboardController(
     private var autoCancelledAtMs: Long? = null
 
     /** Ctrl, Alt, Shift, Meta, Fn: armed, locked or held. Survives layer switches. */
-    var modifiers: Modifiers by mutableStateOf(Modifiers())
-        private set
+    var modifiers: Modifiers
+        get() = modifierState
+        private set(value) {
+            modifierState = value
+            // The one place they change, so a modifier let go anywhere goes up in the field too.
+            dispatcher.heldMeta = value.heldMetaState()
+        }
+    private var modifierState by mutableStateOf(Modifiers())
 
     /** Whether the modifier strip shows above the layers. */
     var developerMode: Boolean by mutableStateOf(false)
@@ -285,6 +291,7 @@ class KeyboardController(
      */
     fun onRestartInput(info: EditorInfo?) {
         startsAndRestarts++
+        dispatcher.liftModifiers()
         dispatcher.resetCursor(info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1)
         updateFieldKind(info)
         updateFieldMic(info)
@@ -447,6 +454,7 @@ class KeyboardController(
     fun onKeyboardHidden() {
         toolbarExpanded = false
         wordToAdd = null
+        dispatcher.liftModifiers()
     }
 
     private var lastGlideWord: String? = null

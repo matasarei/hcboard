@@ -70,8 +70,11 @@ emulator profile is `medium_phone`; boot it headless with
   `performContextMenuAction`; in `TYPE_NULL` fields (terminals) they stay key events.
   A `TYPE_NULL` field (`InputDispatcher.terminal`: a terminal, Parsec) usually keeps no text, so
   Backspace and Fn+Backspace are key events there too, and `sendKey` presses Ctrl, Alt, Shift and
-  Meta themselves around the key and releases them after it, even when locked: a remote desktop
-  does not read the meta state. Ordinary text fields never get a modifier key on its own, because
+  Meta themselves around the key: a remote desktop does not read the meta state. One armed for a
+  key goes up after it; one held or locked (`heldMeta`, set wherever `modifiers` changes) goes down
+  with the first key that uses it and up when it is let go, so Alt+Tab, Tab works. Text, a key
+  without it, a finish, a restart and the keyboard hiding all lift it first
+  (`liftModifiers`), or it stays pressed on the other computer. Ordinary text fields never get a modifier key on its own, because
   Android's text fields take one for a sticky Alt or Shift. The wide
   board has one of each: Fn on the left, Alt and Ctrl on the right; Meta is its own key only
   without the globe, and otherwise Fn+Alt (`KeyboardController.modifierFor`: a press resolves it
