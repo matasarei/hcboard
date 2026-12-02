@@ -51,6 +51,25 @@ class InputDispatcher(private val port: EditorPort) {
         }
     }
 
+    /** Modifier keys an app may still have down, because it was going away when they went up. */
+    private val owedUps = mutableMapOf<String, Set<KeyStroke>>()
+
+    /**
+     * The field of [app] is going away: its modifier keys go up. Android tells the keyboard only
+     * after it has cut the app off (another app, the recents, the screen off), so the app may never
+     * see them; [fieldEntered] sends them again.
+     */
+    fun fieldLeft(app: String?) {
+        if (app != null && modifiersDown.isNotEmpty()) owedUps[app] = owedUps[app].orEmpty() + modifiersDown
+        liftModifiers()
+    }
+
+    /** The user is in a field of [app]: what it may have missed in [fieldLeft] goes up again, which does no harm twice. */
+    fun fieldEntered(app: String?) {
+        if (!terminal) return
+        owedUps.remove(app)?.forEach { port.keyUp(it.keyCode, downMeta()) }
+    }
+
     /** Every commit goes through here, so the expected cursor follows it. */
     private fun commit(text: CharSequence) {
         liftModifiers() // a field that takes keys gets text as keys, and Alt would make them shortcuts

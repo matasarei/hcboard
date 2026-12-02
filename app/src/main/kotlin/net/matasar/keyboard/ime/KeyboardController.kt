@@ -298,6 +298,7 @@ class KeyboardController(
         updateFieldSuggestions(info)
         candidates = null
         candidatesCollapsed = false
+        dispatcher.fieldEntered(fieldPackage)
     }
 
     /**
@@ -454,7 +455,7 @@ class KeyboardController(
     fun onKeyboardHidden() {
         toolbarExpanded = false
         wordToAdd = null
-        dispatcher.liftModifiers()
+        dispatcher.fieldLeft(fieldPackage)
     }
 
     private var lastGlideWord: String? = null
@@ -609,6 +610,7 @@ class KeyboardController(
     fun showsIcon(key: Key): Boolean = fnLabel(key, shiftActive, fnActive) == null
 
     fun onStartInput(info: EditorInfo?) {
+        dispatcher.fieldLeft(fieldPackage)
         fieldPackage = info?.packageName
         // A macro follows its own Tab into the next field of the same app, never into another app.
         if (macroJob != null && fieldPackage != macroPackage) stopMacro()
@@ -641,9 +643,11 @@ class KeyboardController(
         declined.clear()
         refreshAutoCapital()
         if (macroJob != null && macroTypesSecrets) passwordTyped = true
+        dispatcher.fieldEntered(fieldPackage)
     }
 
     fun onFinishInput() {
+        dispatcher.fieldLeft(fieldPackage)
         // A macro never plays on into another field, unless it moved there itself with Tab or Enter.
         if (!awaitingFocusMove) stopMacro()
         passwordTyped = false

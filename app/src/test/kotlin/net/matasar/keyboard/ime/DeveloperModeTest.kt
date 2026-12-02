@@ -155,6 +155,44 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun `an up the app may have missed is sent again when the user comes back to it, and only there`() {
+        fun raw(app: String) = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_NULL; packageName = app }
+        val leavings = mapOf(
+            "finish" to { controller.onFinishInput() },
+            "hidden" to { controller.onKeyboardHidden() },
+            "hidden, then finish" to { controller.onKeyboardHidden(); controller.onFinishInput() },
+            "a new field" to { },
+        )
+        for ((name, leave) in leavings) {
+            controller.onStartInput(raw("parsec"))
+            controller.onKeyLongPress(alt)
+            controller.onKey(tab)
+            leave()
+            controller.onStartInput(raw("termux"))
+            port.keyEvents.clear()
+            controller.onStartInput(raw("termux"))
+            assertTrue(port.keyEvents.isEmpty(), "$name: another app owes nothing, ${port.keyEvents}")
+            controller.onStartInput(raw("parsec"))
+            assertEquals(listOf(altUp), port.keyEvents, name)
+            controller.onStartInput(raw("parsec"))
+            assertEquals(listOf(altUp), port.keyEvents, "$name: once")
+        }
+    }
+
+    @Test
+    fun `nothing is sent again for a modifier let go before the app was left`() {
+        val raw = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_NULL; packageName = "parsec" }
+        controller.onStartInput(raw)
+        controller.onKeyLongPress(alt)
+        controller.onKey(tab)
+        controller.onKey(alt)
+        controller.onFinishInput()
+        port.keyEvents.clear()
+        controller.onStartInput(raw)
+        assertTrue(port.keyEvents.isEmpty(), "${port.keyEvents}")
+    }
+
+    @Test
     fun `alt still locked after the keyboard hid goes down again with the next key`() {
         terminal()
         controller.onKeyLongPress(alt)

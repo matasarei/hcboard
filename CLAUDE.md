@@ -74,7 +74,9 @@ emulator profile is `medium_phone`; boot it headless with
   key goes up after it; one held or locked (`heldMeta`, set wherever `modifiers` changes) goes down
   with the first key that uses it and up when it is let go, so Alt+Tab, Tab works. Text, a key
   without it, a finish, a restart and the keyboard hiding all lift it first
-  (`liftModifiers`), or it stays pressed on the other computer. Ordinary text fields never get a modifier key on its own, because
+  (`liftModifiers`), or it stays pressed on the other computer. Android cuts an app off before it
+  tells the keyboard (another app, the screen off), so `fieldLeft` remembers those ups per app and
+  `fieldEntered` sends them again when the user is back. Ordinary text fields never get a modifier key on its own, because
   Android's text fields take one for a sticky Alt or Shift. The wide
   board has one of each: Fn on the left, Alt and Ctrl on the right; Meta is its own key only
   without the globe, and otherwise Fn+Alt (`KeyboardController.modifierFor`: a press resolves it
