@@ -285,6 +285,35 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun `a modifier armed for one key is used up by a held key, once the finger lifts`() {
+        for (held in listOf(Key("backspace", KeyAction.Backspace, repeats = true), left)) {
+            terminal()
+            controller.onKey(ctrl)
+            controller.onRepeatPressStart()
+            repeat(2) { assertTrue(controller.onKeyRepeat(held)) }
+            assertEquals(LatchState.ARMED, controller.modifiers.state(ModifierKey.CTRL), held.id)
+            controller.onRepeatPressEnd(held)
+            assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.CTRL), held.id)
+        }
+    }
+
+    @Test
+    fun `a locked modifier outlives a held key, and an armed one a key that did not repeat`() {
+        terminal()
+        controller.onKeyLongPress(ctrl)
+        controller.onRepeatPressStart()
+        controller.onKeyRepeat(left)
+        controller.onRepeatPressEnd(left)
+        assertEquals(LatchState.LOCKED, controller.modifiers.state(ModifierKey.CTRL))
+
+        terminal()
+        controller.onKey(ctrl)
+        controller.onRepeatPressStart()
+        controller.onRepeatPressEnd(left)
+        assertEquals(LatchState.ARMED, controller.modifiers.state(ModifierKey.CTRL))
+    }
+
+    @Test
     fun `fn wins over ctrl for a held backspace, as it does for a tapped one`() {
         val backspace = Key("backspace", KeyAction.Backspace, repeats = true)
         controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })

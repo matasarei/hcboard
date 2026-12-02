@@ -418,6 +418,7 @@ private class KeyScreenCallbacks(
 
     override fun onPressEnd(key: Key) {
         if (key.action is KeyAction.Modifier) controller.onModifierPressEnd(key)
+        controller.onRepeatPressEnd(key)
         popups.preview = null
     }
 
