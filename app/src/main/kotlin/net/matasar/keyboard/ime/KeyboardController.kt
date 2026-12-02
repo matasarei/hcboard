@@ -300,6 +300,7 @@ class KeyboardController(
      */
     fun updateFieldKind(info: EditorInfo?) {
         fieldKind = info?.let { fieldKindOf(it.inputType) } ?: FieldKind.TEXT
+        dispatcher.terminal = terminalField
         fieldMarks = info?.let { fieldMarksOf(it.inputType) } ?: FieldMarks.NONE
     }
 
@@ -867,7 +868,7 @@ class KeyboardController(
             }
             KeyAction.Backspace -> {
                 when {
-                    modifiers.isActive(ModifierKey.FN) -> dispatcher.forwardDelete(terminalField)
+                    modifiers.isActive(ModifierKey.FN) -> dispatcher.forwardDelete()
                     modifiers.anyMetaActive -> dispatcher.sendKey(KeyEvent.KEYCODE_DEL, modifiers.metaState())
                     else -> { dispatcher.backspace(); refreshCandidates() }
                 }
@@ -1038,7 +1039,7 @@ class KeyboardController(
     fun onKeyRepeat(key: Key): Boolean {
         if (repeatField != startsAndRestarts) return false
         if (key.action == KeyAction.Backspace) {
-            if (fnActive) dispatcher.forwardDelete(terminalField) else dispatcher.backspace()
+            if (fnActive) dispatcher.forwardDelete() else dispatcher.backspace()
             return true
         }
         val action = if (fnActive && key.fnAction != null) key.fnAction else key.action

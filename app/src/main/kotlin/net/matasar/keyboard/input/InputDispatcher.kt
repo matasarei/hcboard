@@ -13,6 +13,12 @@ class InputDispatcher(private val port: EditorPort) {
     /** Where our own edits should leave the cursor, to tell the app's answers from the user's moves. */
     private val cursor = ExpectedCursor()
 
+    /**
+     * Whether the field takes keys rather than text edits (`TYPE_NULL`: a terminal, a remote
+     * desktop). Most such fields keep no text, so a `deleteSurroundingText` there deletes nothing.
+     */
+    var terminal = false
+
     /** Every commit goes through here, so the expected cursor follows it. */
     private fun commit(text: CharSequence) {
         port.commitText(text)
@@ -39,12 +45,17 @@ class InputDispatcher(private val port: EditorPort) {
 
     /**
      * Deletes the selection if there is one, otherwise one code point before the cursor:
-     * a surrogate pair (an emoji) goes in one press.
+     * a surrogate pair (an emoji) goes in one press. In a [terminal] field the delete is a
+     * [KeyEvent.KEYCODE_DEL] key event.
      */
     fun backspace() {
         val selected = port.selectedText()
         if (!selected.isNullOrEmpty()) {
             commit("")
+            return
+        }
+        if (terminal) {
+            sendKey(KeyEvent.KEYCODE_DEL)
             return
         }
         val before = port.textBeforeCursor(2)
@@ -140,10 +151,9 @@ class InputDispatcher(private val port: EditorPort) {
     /**
      * Forward delete: clears the selection when there is one (same as [backspace]), otherwise
      * deletes one character after the cursor. In a [terminal] field the delete is a
-     * [KeyEvent.KEYCODE_FORWARD_DEL] key event, because terminal emulators ignore
-     * `deleteSurroundingText`.
+     * [KeyEvent.KEYCODE_FORWARD_DEL] key event.
      */
-    fun forwardDelete(terminal: Boolean = false) {
+    fun forwardDelete() {
         val selected = port.selectedText()
         if (!selected.isNullOrEmpty()) {
             commit("")
@@ -188,10 +198,25 @@ class InputDispatcher(private val port: EditorPort) {
     /** The field's whole text as it is now, or null when the field will not say (a terminal, a lost connection). */
     fun fieldText(): String? = port.fieldText()?.toString()
 
-    /** A key event down/up pair with the given meta state. */
+    /**
+     * A key event down/up pair with the given meta state. In a [terminal] field the modifier keys
+     * themselves are pressed around it, as on a real keyboard: a remote desktop passes keys on one
+     * by one and does not read the meta state. An ordinary text field is sent the key alone, since
+     * Android's own text fields take a lone modifier key for a sticky Alt or Shift.
+     */
     fun sendKey(keyCode: Int, metaState: Int = 0) {
         cursor.lost() // what a key event does to the text is the editor's to decide
+        val held = if (terminal) MODIFIER_KEYS.filter { metaState and it.metaState != 0 } else emptyList()
+        var down = 0
+        for (key in held) {
+            down = down or key.metaState
+            port.keyDown(key.keyCode, down)
+        }
         port.sendKey(keyCode, metaState)
+        for (key in held.asReversed()) {
+            down = down and key.metaState.inv()
+            port.keyUp(key.keyCode, down)
+        }
     }
 
     /** A modifier combination: the stroke's own meta (Shift for symbols) plus the modifiers'. */
@@ -215,6 +240,14 @@ class InputDispatcher(private val port: EditorPort) {
         repeat(kotlin.math.abs(steps)) { sendKey(keyCode) }
     }
 }
+
+/** The modifier keys, in the order they go down, each with the meta state it adds. */
+private val MODIFIER_KEYS = listOf(
+    KeyStroke(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON),
+    KeyStroke(KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON),
+    KeyStroke(KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON),
+    KeyStroke(KeyEvent.KEYCODE_META_LEFT, KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON),
+)
 
 /** How much text the word before the cursor may span; longer runs are cut, not suggested. */
 const val MAX_WORD_LENGTH = 32

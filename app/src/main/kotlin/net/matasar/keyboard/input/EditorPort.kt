@@ -20,6 +20,10 @@ interface EditorPort {
     /** The field's whole text, for a macro's copy block; null when the field will not say. */
     fun fieldText(): CharSequence?
     fun sendKey(keyCode: Int, metaState: Int)
+
+    /** One half of a key press, for a modifier key held around another key. */
+    fun keyDown(keyCode: Int, metaState: Int)
+    fun keyUp(keyCode: Int, metaState: Int)
     fun performEditorAction(actionId: Int): Boolean
     fun performContextMenuAction(id: Int): Boolean
     fun setSelection(start: Int, end: Int): Boolean
@@ -67,6 +71,14 @@ class AndroidEditorPort(private val connection: () -> InputConnection?) : Editor
         val now = SystemClock.uptimeMillis()
         ic.sendKeyEvent(keyEvent(now, KeyEvent.ACTION_DOWN, keyCode, metaState))
         ic.sendKeyEvent(keyEvent(now, KeyEvent.ACTION_UP, keyCode, metaState))
+    }
+
+    override fun keyDown(keyCode: Int, metaState: Int) {
+        connection()?.sendKeyEvent(keyEvent(SystemClock.uptimeMillis(), KeyEvent.ACTION_DOWN, keyCode, metaState))
+    }
+
+    override fun keyUp(keyCode: Int, metaState: Int) {
+        connection()?.sendKeyEvent(keyEvent(SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, keyCode, metaState))
     }
 
     override fun performEditorAction(actionId: Int): Boolean = connection()?.performEditorAction(actionId) ?: false

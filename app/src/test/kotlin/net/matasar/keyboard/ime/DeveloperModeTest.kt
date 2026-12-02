@@ -25,6 +25,7 @@ class DeveloperModeTest {
     private val ctrl = DeveloperStrip.keys.first { it.action == KeyAction.Modifier(ModifierKey.CTRL) }
     private val alt = DeveloperStrip.keys.first { it.action == KeyAction.Modifier(ModifierKey.ALT) }
     private val fn = DeveloperStrip.keys.first { it.action == KeyAction.Modifier(ModifierKey.FN) }
+    private val tab = DeveloperStrip.keys.first { (it.action as? KeyAction.KeyCode)?.keyCode == KeyEvent.KEYCODE_TAB }
     private val left = DeveloperStrip.keys.first { it.label == "left" }
     private val c = LettersLayer.rows[2].keys[3]
     private val symbolsKey = LettersLayer.rows[3].keys[0]
@@ -51,6 +52,52 @@ class DeveloperModeTest {
         controller.onKey(c)
         assertEquals(listOf(KeyEvent.KEYCODE_C to ctrlMeta), port.keys)
         assertTrue(port.contextActions.isEmpty())
+    }
+
+    @Test
+    fun `alt tab in a terminal presses and releases the Alt key around Tab`() {
+        val altMeta = KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
+        terminal()
+        controller.onKey(alt)
+        controller.onKey(tab)
+        assertEquals(
+            listOf(
+                "down:${KeyEvent.KEYCODE_ALT_LEFT},$altMeta",
+                "down:${KeyEvent.KEYCODE_TAB},$altMeta",
+                "up:${KeyEvent.KEYCODE_TAB},$altMeta",
+                "up:${KeyEvent.KEYCODE_ALT_LEFT},0",
+            ),
+            port.keyEvents,
+        )
+    }
+
+    @Test
+    fun `modifier keys are released in the opposite order, each with the meta still down`() {
+        val shiftMeta = KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        val stroke = net.matasar.keyboard.input.KeyStroke(KeyEvent.KEYCODE_ESCAPE)
+        InputDispatcher(port).apply { terminal = true }.sendCombo(stroke, ctrlMeta or shiftMeta)
+        assertEquals(
+            listOf(
+                "down:${KeyEvent.KEYCODE_CTRL_LEFT},$ctrlMeta",
+                "down:${KeyEvent.KEYCODE_SHIFT_LEFT},${ctrlMeta or shiftMeta}",
+                "down:${KeyEvent.KEYCODE_ESCAPE},${ctrlMeta or shiftMeta}",
+                "up:${KeyEvent.KEYCODE_ESCAPE},${ctrlMeta or shiftMeta}",
+                "up:${KeyEvent.KEYCODE_SHIFT_LEFT},$ctrlMeta",
+                "up:${KeyEvent.KEYCODE_CTRL_LEFT},0",
+            ),
+            port.keyEvents,
+        )
+    }
+
+    @Test
+    fun `alt tab in a text field sends Tab alone, and so does a plain key in a terminal`() {
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        controller.onKey(alt)
+        controller.onKey(tab)
+        terminal()
+        controller.onKey(tab)
+        assertEquals(4, port.keyEvents.size, "${port.keyEvents}")
+        assertTrue(port.keyEvents.all { ":${KeyEvent.KEYCODE_TAB}," in it }, "${port.keyEvents}")
     }
 
     @Test
@@ -154,6 +201,29 @@ class DeveloperModeTest {
         assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.CTRL))
         controller.onModifierPressEnd(ctrl)
         assertEquals(LatchState.LOCKED, controller.modifiers.state(ModifierKey.CTRL))
+    }
+
+    @Test
+    fun `backspace in a terminal is a key event, tapped and held`() {
+        val backspace = Key("backspace", KeyAction.Backspace, repeats = true)
+        terminal()
+        controller.onKey(backspace)
+        assertEquals(listOf(KeyEvent.KEYCODE_DEL to 0), port.keys)
+        controller.onRepeatPressStart()
+        assertTrue(controller.onKeyRepeat(backspace))
+        assertEquals(listOf(KeyEvent.KEYCODE_DEL to 0, KeyEvent.KEYCODE_DEL to 0), port.keys)
+        assertTrue(port.deletions.isEmpty())
+    }
+
+    @Test
+    fun `backspace goes back to deleting text when focus moves from a terminal to a text field`() {
+        terminal()
+        val text = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }
+        // A move between fields of one screen restarts input without a new start.
+        controller.updateFieldKind(text)
+        controller.onKey(Key("backspace", KeyAction.Backspace))
+        assertEquals(listOf(1 to 0), port.deletions)
+        assertTrue(port.keys.isEmpty())
     }
 
     @Test

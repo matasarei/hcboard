@@ -55,7 +55,7 @@ class InputDispatcherTest {
     @Test
     fun `forward delete in terminal sends KEYCODE_FORWARD_DEL`() {
         val port = FakeEditorPort(after = "abc")
-        InputDispatcher(port).forwardDelete(terminal = true)
+        InputDispatcher(port).apply { terminal = true }.forwardDelete()
         assertEquals(listOf(KeyEvent.KEYCODE_FORWARD_DEL to 0), port.keys)
         assertTrue(port.deletions.isEmpty())
     }
