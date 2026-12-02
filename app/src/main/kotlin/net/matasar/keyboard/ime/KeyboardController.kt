@@ -1065,9 +1065,13 @@ class KeyboardController(
         return true
     }
 
-    /** [key] went out while held, so the press is one key to the modifiers, however many repeats it makes. */
+    /**
+     * [key] went out while held, so the press is one key to the modifiers, however many repeats it
+     * makes. The ones held with it are a chord at once: their finger may lift before this one does.
+     */
     private fun noteRepeat(key: Key) {
         repeatedKey = key.id
+        usedHolds += modifiers.held
     }
 
     /**

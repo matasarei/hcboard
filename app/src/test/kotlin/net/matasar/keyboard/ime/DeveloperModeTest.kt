@@ -314,6 +314,21 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun `a modifier held down for a held key does not lock when let go, whichever finger lifts first`() {
+        for (held in listOf(Key("backspace", KeyAction.Backspace, repeats = true), left)) for (modifierFirst in listOf(true, false)) {
+            terminal()
+            controller.onModifierPressStart(ctrl)
+            controller.onKeyLongPress(ctrl)
+            controller.onRepeatPressStart()
+            controller.onKeyRepeat(held)
+            if (!modifierFirst) controller.onRepeatPressEnd(held)
+            controller.onModifierPressEnd(ctrl)
+            if (modifierFirst) controller.onRepeatPressEnd(held)
+            assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.CTRL), "${held.id} $modifierFirst")
+        }
+    }
+
+    @Test
     fun `fn wins over ctrl for a held backspace, as it does for a tapped one`() {
         val backspace = Key("backspace", KeyAction.Backspace, repeats = true)
         controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
