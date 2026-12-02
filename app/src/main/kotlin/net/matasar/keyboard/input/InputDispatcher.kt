@@ -18,9 +18,61 @@ class InputDispatcher(private val port: EditorPort) {
      * desktop). Most such fields keep no text, so a `deleteSurroundingText` there deletes nothing.
      */
     var terminal = false
+        set(value) {
+            if (!value) liftModifiers()
+            field = value
+        }
+
+    /**
+     * The meta state of the modifiers a finger holds or a lock keeps on. In a [terminal] field
+     * their keys stay down between the keys that use them, so Alt+Tab, Tab walks a window list;
+     * one that leaves goes up at once.
+     */
+    var heldMeta = 0
+        set(value) {
+            field = value
+            liftModifiers(keep = value)
+        }
+
+    /** The modifier keys the field has been sent down and not up, in the order they went down. */
+    private val modifiersDown = mutableListOf<KeyStroke>()
+
+    private fun downMeta(): Int = modifiersDown.fold(0) { meta, key -> meta or key.metaState }
+
+    /**
+     * Sends up every modifier key that is down, but those in the [keep] meta state. Whatever ends a
+     * field or hides the keyboard calls it: a key left down would stay pressed on the other computer.
+     */
+    fun liftModifiers(keep: Int = 0) {
+        for (key in modifiersDown.toList().asReversed()) {
+            if (keep and key.metaState != 0) continue
+            modifiersDown -= key
+            port.keyUp(key.keyCode, downMeta())
+        }
+    }
+
+    /** Modifier keys an app may still have down, because it was going away when they went up. */
+    private val owedUps = mutableMapOf<String, Set<KeyStroke>>()
+
+    /**
+     * The field of [app] is going away: its modifier keys go up. Android tells the keyboard only
+     * after it has cut the app off (another app, the recents, the screen off), so the app may never
+     * see them; [fieldEntered] sends them again.
+     */
+    fun fieldLeft(app: String?) {
+        if (app != null && modifiersDown.isNotEmpty()) owedUps[app] = owedUps[app].orEmpty() + modifiersDown
+        liftModifiers()
+    }
+
+    /** The user is in a field of [app]: what it may have missed in [fieldLeft] goes up again, which does no harm twice. */
+    fun fieldEntered(app: String?) {
+        if (!terminal) return
+        owedUps.remove(app)?.forEach { port.keyUp(it.keyCode, downMeta()) }
+    }
 
     /** Every commit goes through here, so the expected cursor follows it. */
     private fun commit(text: CharSequence) {
+        liftModifiers() // a field that takes keys gets text as keys, and Alt would make them shortcuts
         port.commitText(text)
         cursor.committed(text.length)
     }
@@ -182,6 +234,7 @@ class InputDispatcher(private val port: EditorPort) {
     /** Performs an editor action as the field's own action key would; false when the field refused. */
     fun performEditorAction(actionId: Int): Boolean {
         cursor.lost() // the field may clear itself, move on, or do nothing
+        liftModifiers()
         return port.performEditorAction(actionId)
     }
 
@@ -201,22 +254,22 @@ class InputDispatcher(private val port: EditorPort) {
     /**
      * A key event down/up pair with the given meta state. In a [terminal] field the modifier keys
      * themselves are pressed around it, as on a real keyboard: a remote desktop passes keys on one
-     * by one and does not read the meta state. An ordinary text field is sent the key alone, since
-     * Android's own text fields take a lone modifier key for a sticky Alt or Shift.
+     * by one and does not read the meta state. Those in [heldMeta] stay down after it. An ordinary
+     * text field is sent the key alone, since Android's own text fields take a lone modifier key
+     * for a sticky Alt or Shift.
      */
     fun sendKey(keyCode: Int, metaState: Int = 0) {
         cursor.lost() // what a key event does to the text is the editor's to decide
-        val held = if (terminal) MODIFIER_KEYS.filter { metaState and it.metaState != 0 } else emptyList()
-        var down = 0
-        for (key in held) {
-            down = down or key.metaState
-            port.keyDown(key.keyCode, down)
+        liftModifiers(keep = metaState)
+        if (terminal) {
+            for (key in MODIFIER_KEYS) {
+                if (metaState and key.metaState == 0 || key in modifiersDown) continue
+                modifiersDown += key
+                port.keyDown(key.keyCode, downMeta())
+            }
         }
         port.sendKey(keyCode, metaState)
-        for (key in held.asReversed()) {
-            down = down and key.metaState.inv()
-            port.keyUp(key.keyCode, down)
-        }
+        liftModifiers(keep = heldMeta)
     }
 
     /** A modifier combination: the stroke's own meta (Shift for symbols) plus the modifiers'. */

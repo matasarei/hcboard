@@ -43,6 +43,9 @@ data class Modifiers(
 
     fun releaseAll(): Modifiers = Modifiers()
 
+    /** The meta flags of the modifiers that outlast a key: held by a finger or locked, not armed for one key. */
+    fun heldMetaState(): Int = metaStateOf(ModifierKey.entries.filter { it in held || state(it) == LatchState.LOCKED })
+
     /** The KeyEvent meta flags for the active modifiers. Fn has none: it is translated instead. */
     fun metaState(): Int = metaStateOf(active)
 

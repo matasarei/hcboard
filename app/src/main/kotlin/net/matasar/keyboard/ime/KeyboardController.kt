@@ -204,8 +204,14 @@ class KeyboardController(
     private var autoCancelledAtMs: Long? = null
 
     /** Ctrl, Alt, Shift, Meta, Fn: armed, locked or held. Survives layer switches. */
-    var modifiers: Modifiers by mutableStateOf(Modifiers())
-        private set
+    var modifiers: Modifiers
+        get() = modifierState
+        private set(value) {
+            modifierState = value
+            // The one place they change, so a modifier let go anywhere goes up in the field too.
+            dispatcher.heldMeta = value.heldMetaState()
+        }
+    private var modifierState by mutableStateOf(Modifiers())
 
     /** Whether the modifier strip shows above the layers. */
     var developerMode: Boolean by mutableStateOf(false)
@@ -285,12 +291,14 @@ class KeyboardController(
      */
     fun onRestartInput(info: EditorInfo?) {
         startsAndRestarts++
+        dispatcher.liftModifiers()
         dispatcher.resetCursor(info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1)
         updateFieldKind(info)
         updateFieldMic(info)
         updateFieldSuggestions(info)
         candidates = null
         candidatesCollapsed = false
+        dispatcher.fieldEntered(fieldPackage)
     }
 
     /**
@@ -447,6 +455,7 @@ class KeyboardController(
     fun onKeyboardHidden() {
         toolbarExpanded = false
         wordToAdd = null
+        dispatcher.fieldLeft(fieldPackage)
     }
 
     private var lastGlideWord: String? = null
@@ -601,6 +610,7 @@ class KeyboardController(
     fun showsIcon(key: Key): Boolean = fnLabel(key, shiftActive, fnActive) == null
 
     fun onStartInput(info: EditorInfo?) {
+        dispatcher.fieldLeft(fieldPackage)
         fieldPackage = info?.packageName
         // A macro follows its own Tab into the next field of the same app, never into another app.
         if (macroJob != null && fieldPackage != macroPackage) stopMacro()
@@ -633,9 +643,11 @@ class KeyboardController(
         declined.clear()
         refreshAutoCapital()
         if (macroJob != null && macroTypesSecrets) passwordTyped = true
+        dispatcher.fieldEntered(fieldPackage)
     }
 
     fun onFinishInput() {
+        dispatcher.fieldLeft(fieldPackage)
         // A macro never plays on into another field, unless it moved there itself with Tab or Enter.
         if (!awaitingFocusMove) stopMacro()
         passwordTyped = false

@@ -56,7 +56,6 @@ class DeveloperModeTest {
 
     @Test
     fun `alt tab in a terminal presses and releases the Alt key around Tab`() {
-        val altMeta = KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
         terminal()
         controller.onKey(alt)
         controller.onKey(tab)
@@ -85,6 +84,159 @@ class DeveloperModeTest {
                 "up:${KeyEvent.KEYCODE_SHIFT_LEFT},$ctrlMeta",
                 "up:${KeyEvent.KEYCODE_CTRL_LEFT},0",
             ),
+            port.keyEvents,
+        )
+    }
+
+    private val altMeta = KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
+    private val altDown = "down:${KeyEvent.KEYCODE_ALT_LEFT},$altMeta"
+    private val altUp = "up:${KeyEvent.KEYCODE_ALT_LEFT},0"
+    private val altTab = listOf("down:${KeyEvent.KEYCODE_TAB},$altMeta", "up:${KeyEvent.KEYCODE_TAB},$altMeta")
+
+    @Test
+    fun `alt held by a finger in a terminal stays down over several tabs and goes up with the finger`() {
+        terminal()
+        controller.onModifierPressStart(alt)
+        assertTrue(port.keyEvents.isEmpty(), "nothing goes out before a key uses it")
+        repeat(3) { controller.onKey(tab) }
+        assertEquals(listOf(altDown) + altTab + altTab + altTab, port.keyEvents)
+        controller.onModifierPressEnd(alt)
+        assertEquals(listOf(altDown) + altTab + altTab + altTab + altUp, port.keyEvents)
+        controller.onKey(alt) // the tap that follows the hold: it was a chord, so it does nothing
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.ALT))
+        assertEquals(8, port.keyEvents.size)
+    }
+
+    @Test
+    fun `alt locked in a terminal stays down from the first key until it is unlocked`() {
+        terminal()
+        controller.onKeyLongPress(alt)
+        assertTrue(port.keyEvents.isEmpty())
+        repeat(2) { controller.onKey(tab) }
+        controller.onKey(alt)
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.ALT))
+        assertEquals(listOf(altDown) + altTab + altTab + altUp, port.keyEvents)
+    }
+
+    @Test
+    fun `a modifier nobody used goes neither down nor up, and a text field never gets one`() {
+        terminal()
+        controller.onModifierPressStart(alt)
+        controller.onModifierPressEnd(alt)
+        controller.onKeyLongPress(ctrl)
+        controller.onFinishInput()
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        controller.onModifierPressStart(alt)
+        controller.onKey(tab)
+        controller.onModifierPressEnd(alt)
+        assertEquals(altTab, port.keyEvents)
+    }
+
+    @Test
+    fun `a modifier kept down goes up when its field or the keyboard goes away`() {
+        val text = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }
+        val raw = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_NULL }
+        val endings = mapOf(
+            "finish" to { controller.onFinishInput() },
+            "a new field" to { controller.onStartInput(raw) },
+            "a new text field" to { controller.onStartInput(text) },
+            "a restart" to { controller.onRestartInput(raw) },
+            "a restart as text" to { controller.onRestartInput(text) },
+            "hidden" to { controller.onKeyboardHidden() },
+        )
+        for ((name, end) in endings) {
+            terminal()
+            port.keyEvents.clear()
+            controller.onKeyLongPress(alt)
+            controller.onKey(tab)
+            end()
+            assertEquals(listOf(altDown) + altTab + altUp, port.keyEvents, name)
+        }
+    }
+
+    @Test
+    fun `an up the app may have missed is sent again when the user comes back to it, and only there`() {
+        fun raw(app: String) = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_NULL; packageName = app }
+        val leavings = mapOf(
+            "finish" to { controller.onFinishInput() },
+            "hidden" to { controller.onKeyboardHidden() },
+            "hidden, then finish" to { controller.onKeyboardHidden(); controller.onFinishInput() },
+            "a new field" to { },
+        )
+        for ((name, leave) in leavings) {
+            controller.onStartInput(raw("parsec"))
+            controller.onKeyLongPress(alt)
+            controller.onKey(tab)
+            leave()
+            controller.onStartInput(raw("termux"))
+            port.keyEvents.clear()
+            controller.onStartInput(raw("termux"))
+            assertTrue(port.keyEvents.isEmpty(), "$name: another app owes nothing, ${port.keyEvents}")
+            controller.onStartInput(raw("parsec"))
+            assertEquals(listOf(altUp), port.keyEvents, name)
+            controller.onStartInput(raw("parsec"))
+            assertEquals(listOf(altUp), port.keyEvents, "$name: once")
+        }
+    }
+
+    @Test
+    fun `nothing is sent again for a modifier let go before the app was left`() {
+        val raw = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_NULL; packageName = "parsec" }
+        controller.onStartInput(raw)
+        controller.onKeyLongPress(alt)
+        controller.onKey(tab)
+        controller.onKey(alt)
+        controller.onFinishInput()
+        port.keyEvents.clear()
+        controller.onStartInput(raw)
+        assertTrue(port.keyEvents.isEmpty(), "${port.keyEvents}")
+    }
+
+    @Test
+    fun `alt still locked after the keyboard hid goes down again with the next key`() {
+        terminal()
+        controller.onKeyLongPress(alt)
+        controller.onKey(tab)
+        controller.onKeyboardHidden()
+        port.keyEvents.clear()
+        controller.onKey(tab)
+        assertEquals(listOf(altDown) + altTab, port.keyEvents)
+    }
+
+    @Test
+    fun `text and keys that do not carry the modifier kept down get it lifted first`() {
+        terminal()
+        controller.onKeyLongPress(alt)
+        controller.onKey(tab)
+        controller.commitAccent("é")
+        assertEquals(listOf(altDown) + altTab + altUp, port.keyEvents)
+        assertEquals(listOf("é"), port.committed)
+
+        port.keyEvents.clear()
+        controller.onKey(tab)
+        controller.moveCursor(1, byWord = false)
+        val right = listOf("down:${KeyEvent.KEYCODE_DPAD_RIGHT},0", "up:${KeyEvent.KEYCODE_DPAD_RIGHT},0")
+        assertEquals(listOf(altDown) + altTab + altUp + right, port.keyEvents)
+    }
+
+    @Test
+    fun `a second modifier armed over a held one goes up after its key and the held one stays`() {
+        val shiftMeta = KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        val shiftKey = DeveloperStrip.keys.first { it.action == KeyAction.Modifier(ModifierKey.SHIFT) }
+        terminal()
+        controller.onModifierPressStart(alt)
+        controller.onKey(shiftKey)
+        controller.onKey(tab)
+        controller.onKey(tab)
+        controller.onModifierPressEnd(alt)
+        assertEquals(
+            listOf(
+                altDown,
+                "down:${KeyEvent.KEYCODE_SHIFT_LEFT},${altMeta or shiftMeta}",
+                "down:${KeyEvent.KEYCODE_TAB},${altMeta or shiftMeta}",
+                "up:${KeyEvent.KEYCODE_TAB},${altMeta or shiftMeta}",
+                "up:${KeyEvent.KEYCODE_SHIFT_LEFT},$altMeta",
+            ) + altTab + altUp,
             port.keyEvents,
         )
     }
