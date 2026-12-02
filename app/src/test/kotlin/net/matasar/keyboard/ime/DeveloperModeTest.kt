@@ -157,6 +157,29 @@ class DeveloperModeTest {
     }
 
     @Test
+    fun `backspace in a terminal is a key event, tapped and held`() {
+        val backspace = Key("backspace", KeyAction.Backspace, repeats = true)
+        terminal()
+        controller.onKey(backspace)
+        assertEquals(listOf(KeyEvent.KEYCODE_DEL to 0), port.keys)
+        controller.onRepeatPressStart()
+        assertTrue(controller.onKeyRepeat(backspace))
+        assertEquals(listOf(KeyEvent.KEYCODE_DEL to 0, KeyEvent.KEYCODE_DEL to 0), port.keys)
+        assertTrue(port.deletions.isEmpty())
+    }
+
+    @Test
+    fun `backspace goes back to deleting text when focus moves from a terminal to a text field`() {
+        terminal()
+        val text = android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }
+        // A move between fields of one screen restarts input without a new start.
+        controller.updateFieldKind(text)
+        controller.onKey(Key("backspace", KeyAction.Backspace))
+        assertEquals(listOf(1 to 0), port.deletions)
+        assertTrue(port.keys.isEmpty())
+    }
+
+    @Test
     fun `fn backspace in a terminal sends KEYCODE_FORWARD_DEL`() {
         terminal()
         controller.onKey(fn)

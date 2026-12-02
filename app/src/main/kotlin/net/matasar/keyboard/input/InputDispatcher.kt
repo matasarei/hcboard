@@ -13,6 +13,12 @@ class InputDispatcher(private val port: EditorPort) {
     /** Where our own edits should leave the cursor, to tell the app's answers from the user's moves. */
     private val cursor = ExpectedCursor()
 
+    /**
+     * Whether the field takes keys rather than text edits (`TYPE_NULL`: a terminal, a remote
+     * desktop). Most such fields keep no text, so a `deleteSurroundingText` there deletes nothing.
+     */
+    var terminal = false
+
     /** Every commit goes through here, so the expected cursor follows it. */
     private fun commit(text: CharSequence) {
         port.commitText(text)
@@ -39,12 +45,17 @@ class InputDispatcher(private val port: EditorPort) {
 
     /**
      * Deletes the selection if there is one, otherwise one code point before the cursor:
-     * a surrogate pair (an emoji) goes in one press.
+     * a surrogate pair (an emoji) goes in one press. In a [terminal] field the delete is a
+     * [KeyEvent.KEYCODE_DEL] key event.
      */
     fun backspace() {
         val selected = port.selectedText()
         if (!selected.isNullOrEmpty()) {
             commit("")
+            return
+        }
+        if (terminal) {
+            sendKey(KeyEvent.KEYCODE_DEL)
             return
         }
         val before = port.textBeforeCursor(2)
@@ -140,10 +151,9 @@ class InputDispatcher(private val port: EditorPort) {
     /**
      * Forward delete: clears the selection when there is one (same as [backspace]), otherwise
      * deletes one character after the cursor. In a [terminal] field the delete is a
-     * [KeyEvent.KEYCODE_FORWARD_DEL] key event, because terminal emulators ignore
-     * `deleteSurroundingText`.
+     * [KeyEvent.KEYCODE_FORWARD_DEL] key event.
      */
-    fun forwardDelete(terminal: Boolean = false) {
+    fun forwardDelete() {
         val selected = port.selectedText()
         if (!selected.isNullOrEmpty()) {
             commit("")
