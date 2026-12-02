@@ -272,6 +272,15 @@ class InputDispatcher(private val port: EditorPort) {
         liftModifiers(keep = heldMeta)
     }
 
+    /** Presses the Meta key by itself, which opens the Start menu of a remote desktop. */
+    fun pressMetaAlone() {
+        cursor.lost()
+        liftModifiers()
+        modifiersDown += META_KEY
+        port.keyDown(META_KEY.keyCode, downMeta())
+        liftModifiers()
+    }
+
     /** A modifier combination: the stroke's own meta (Shift for symbols) plus the modifiers'. */
     fun sendCombo(stroke: KeyStroke, metaState: Int) = sendKey(stroke.keyCode, stroke.metaState or metaState)
 
@@ -294,12 +303,14 @@ class InputDispatcher(private val port: EditorPort) {
     }
 }
 
+private val META_KEY = KeyStroke(KeyEvent.KEYCODE_META_LEFT, KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON)
+
 /** The modifier keys, in the order they go down, each with the meta state it adds. */
 private val MODIFIER_KEYS = listOf(
     KeyStroke(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON),
     KeyStroke(KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON),
     KeyStroke(KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON),
-    KeyStroke(KeyEvent.KEYCODE_META_LEFT, KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON),
+    META_KEY,
 )
 
 /** How much text the word before the cursor may span; longer runs are cut, not suggested. */
