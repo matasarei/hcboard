@@ -519,6 +519,9 @@ class KeyboardController(
     /** [startsAndRestarts] when the repeating key now held went down. */
     private var repeatField = 0
 
+    /** The id of the held key that has repeated since it went down, until its finger lifts. */
+    private var repeatedKey: String? = null
+
     /** A macro pressed Tab or Enter and is waiting for the app to move focus: the old field finishing is expected. */
     private var awaitingFocusMove = false
 
@@ -1026,6 +1029,7 @@ class KeyboardController(
     /** A key that [repeats] went down: what it repeats belongs to the field it went down in. */
     fun onRepeatPressStart() {
         repeatField = startsAndRestarts
+        repeatedKey = null
     }
 
     /**
@@ -1038,8 +1042,15 @@ class KeyboardController(
      */
     fun onKeyRepeat(key: Key): Boolean {
         if (repeatField != startsAndRestarts) return false
+        // As a tap does: Ctrl+Backspace held deletes a word per tick. Fn is the forward delete below.
+        if (key.action == KeyAction.Backspace && modifiers.anyMetaActive && !fnActive) {
+            dispatcher.sendKey(KeyEvent.KEYCODE_DEL, modifiers.metaState())
+            noteRepeat(key)
+            return true
+        }
         if (key.action == KeyAction.Backspace) {
             if (fnActive) dispatcher.forwardDelete() else dispatcher.backspace()
+            noteRepeat(key)
             return true
         }
         val action = if (fnActive && key.fnAction != null) key.fnAction else key.action
@@ -1048,9 +1059,29 @@ class KeyboardController(
             if (code.isDpadArrow()) {
                 dispatcher.sendKey(code, modifiers.metaState())
                 candidates = null
+                noteRepeat(key)
             }
         }
         return true
+    }
+
+    /**
+     * [key] went out while held, so the press is one key to the modifiers, however many repeats it
+     * makes. The ones held with it are a chord at once: their finger may lift before this one does.
+     */
+    private fun noteRepeat(key: Key) {
+        repeatedKey = key.id
+        usedHolds += modifiers.held
+    }
+
+    /**
+     * The finger lifted off [key]. A key that repeated gets no tap, so what a tap does to the
+     * modifiers is done here, once: an armed one lets go, a locked one stays.
+     */
+    fun onRepeatPressEnd(key: Key) {
+        if (repeatedKey != key.id) return
+        repeatedKey = null
+        afterKey()
     }
 
     fun onKeyLongPress(key: Key) {
