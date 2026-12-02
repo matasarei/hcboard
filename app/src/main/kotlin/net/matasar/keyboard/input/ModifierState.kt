@@ -31,6 +31,10 @@ data class Modifiers(
 
     fun longPress(key: ModifierKey): Modifiers = copy(latches = latches + (key to latch(key).longPress()))
 
+    fun arm(key: ModifierKey): Modifiers = copy(latches = latches + (key to latch(key).arm()))
+
+    fun release(key: ModifierKey): Modifiers = copy(latches = latches + (key to latch(key).release()))
+
     fun hold(key: ModifierKey): Modifiers = copy(held = held + key)
 
     fun releaseHold(key: ModifierKey): Modifiers = copy(held = held - key)

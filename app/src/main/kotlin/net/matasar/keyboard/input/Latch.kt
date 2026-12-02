@@ -24,6 +24,9 @@ data class Latch(
         LatchState.LOCKED -> Latch(LatchState.IDLE, nowMs)
     }
 
+    /** Armed for the next key, whatever it was. */
+    fun arm(): Latch = copy(state = LatchState.ARMED)
+
     /** A long press locks from any state. */
     fun longPress(): Latch = copy(state = LatchState.LOCKED)
 

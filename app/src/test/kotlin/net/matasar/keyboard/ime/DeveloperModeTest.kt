@@ -31,6 +31,10 @@ class DeveloperModeTest {
     private val symbolsKey = LettersLayer.rows[3].keys[0]
     private val ctrlMeta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
 
+    private fun textField() {
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+    }
+
     private fun terminal() {
         controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_NULL })
     }
@@ -239,6 +243,106 @@ class DeveloperModeTest {
             ) + altTab + altUp,
             port.keyEvents,
         )
+    }
+
+    private val meta = Key("Meta", KeyAction.Modifier(ModifierKey.META))
+    private val metaMeta = KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON
+    private val metaAlone = listOf("down:${KeyEvent.KEYCODE_META_LEFT},$metaMeta", "up:${KeyEvent.KEYCODE_META_LEFT},0")
+    private val metaC = listOf(
+        "down:${KeyEvent.KEYCODE_META_LEFT},$metaMeta",
+        "down:${KeyEvent.KEYCODE_C},$metaMeta",
+        "up:${KeyEvent.KEYCODE_C},$metaMeta",
+        "up:${KeyEvent.KEYCODE_META_LEFT},0",
+    )
+
+    /** A press as the gesture makes it: down, a long press if [long], up, and a tap if not. */
+    private fun press(key: Key, long: Boolean = false) {
+        controller.onModifierPressStart(key)
+        if (long) controller.onKeyLongPress(key)
+        controller.onModifierPressEnd(key)
+        if (!long) controller.onKey(key)
+    }
+
+    @Test
+    fun `meta tapped in a terminal is pressed alone, every time, and is not armed`() {
+        terminal()
+        press(meta)
+        assertEquals(metaAlone, port.keyEvents)
+        press(meta) // quickly again: no lock, as a double tap would be
+        assertEquals(metaAlone + metaAlone, port.keyEvents)
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.META))
+        controller.onKey(c)
+        assertEquals(listOf("c"), port.committed)
+    }
+
+    @Test
+    fun `meta long pressed in a terminal is armed for one key, and a tap turns it off`() {
+        terminal()
+        press(meta, long = true)
+        assertEquals(LatchState.ARMED, controller.modifiers.state(ModifierKey.META))
+        assertTrue(port.keyEvents.isEmpty())
+        controller.onKey(c)
+        assertEquals(metaC, port.keyEvents)
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.META))
+
+        press(meta, long = true)
+        press(meta)
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.META))
+        assertEquals(metaC, port.keyEvents, "turning it off sends nothing")
+    }
+
+    @Test
+    fun `meta held with another key in a terminal is a chord, short or long, and does not press it alone`() {
+        for (long in listOf(false, true)) {
+            terminal()
+            port.keyEvents.clear()
+            controller.onModifierPressStart(meta)
+            if (long) controller.onKeyLongPress(meta)
+            controller.onKey(c)
+            controller.onModifierPressEnd(meta)
+            if (!long) controller.onKey(meta)
+            assertEquals(metaC, port.keyEvents, "long=$long")
+            assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.META), "long=$long")
+        }
+    }
+
+    @Test
+    fun `meta tapped in a terminal with another modifier on joins the combination`() {
+        terminal()
+        press(ctrl)
+        press(meta)
+        assertTrue(port.keyEvents.isEmpty())
+        controller.onKey(c)
+        assertEquals(listOf(KeyEvent.KEYCODE_C to (ctrlMeta or metaMeta)), port.keys)
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.META))
+    }
+
+    @Test
+    fun `meta through fn and alt is pressed alone too, and fn is spent on it`() {
+        val wideAlt = Key("Alt", KeyAction.Modifier(ModifierKey.ALT), fnLegend = "Meta", fnAction = KeyAction.Modifier(ModifierKey.META))
+        terminal()
+        controller.onKey(fn)
+        press(wideAlt)
+        assertEquals(metaAlone, port.keyEvents)
+        assertEquals(LatchState.IDLE, controller.modifiers.state(ModifierKey.FN))
+        press(wideAlt)
+        assertEquals(LatchState.ARMED, controller.modifiers.state(ModifierKey.ALT), "Alt itself is as it was")
+        assertEquals(metaAlone, port.keyEvents)
+    }
+
+    @Test
+    fun `in a text field meta is armed by a tap and locked by a long press, and the other modifiers everywhere`() {
+        controller.onStartInput(android.view.inputmethod.EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        press(meta)
+        assertEquals(LatchState.ARMED, controller.modifiers.state(ModifierKey.META))
+        press(meta, long = true)
+        assertEquals(LatchState.LOCKED, controller.modifiers.state(ModifierKey.META))
+        terminal()
+        press(alt)
+        assertEquals(LatchState.ARMED, controller.modifiers.state(ModifierKey.ALT))
+        press(ctrl, long = true)
+        assertEquals(LatchState.LOCKED, controller.modifiers.state(ModifierKey.CTRL))
+        assertTrue(port.keyEvents.isEmpty())
     }
 
     @Test
@@ -546,7 +650,7 @@ class DeveloperModeTest {
 
     @Test
     fun `fn then alt arms meta and spends fn, so the next digit is a digit`() {
-        terminal()
+        textField()
         press(wideFn)
         assertEquals("Meta", controller.displayLabel(wideAlt))
         press(wideAlt)
@@ -560,7 +664,7 @@ class DeveloperModeTest {
 
     @Test
     fun `a locked fn stays locked when alt becomes meta`() {
-        terminal()
+        textField()
         press(wideFn)
         now += 100
         press(wideFn)
@@ -590,7 +694,7 @@ class DeveloperModeTest {
 
     @Test
     fun `a long press on alt as meta locks meta and leaves nothing behind for a later click`() {
-        terminal()
+        textField()
         press(wideFn)
         controller.onModifierPressStart(wideAlt)
         controller.onKeyLongPress(wideAlt)

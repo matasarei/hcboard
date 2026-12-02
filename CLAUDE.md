@@ -76,7 +76,9 @@ emulator profile is `medium_phone`; boot it headless with
   without it, a finish, a restart and the keyboard hiding all lift it first
   (`liftModifiers`), or it stays pressed on the other computer. Android cuts an app off before it
   tells the keyboard (another app, the screen off), so `fieldLeft` remembers those ups per app and
-  `fieldEntered` sends them again when the user is back. Ordinary text fields never get a modifier key on its own, because
+  `fieldEntered` sends them again when the user is back. Meta there is pressed by itself on a tap
+  (the Start menu; with Ctrl, Alt or Shift on it joins them), and a long press arms it for one key
+  (`KeyboardController.pressedAlone`). Ordinary text fields never get a modifier key on its own, because
   Android's text fields take one for a sticky Alt or Shift. The wide
   board has one of each: Fn on the left, Alt and Ctrl on the right; Meta is its own key only
   without the globe, and otherwise Fn+Alt (`KeyboardController.modifierFor`: a press resolves it

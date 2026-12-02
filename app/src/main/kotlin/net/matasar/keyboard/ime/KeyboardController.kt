@@ -973,9 +973,21 @@ class KeyboardController(
 
     private fun onModifierTap(modifier: ModifierKey) {
         if (usedHolds.remove(modifier)) return
-        modifiers = modifiers.tap(modifier, clock(), doubleTapWindowMs)
+        when {
+            !pressedAlone(modifier) -> modifiers = modifiers.tap(modifier, clock(), doubleTapWindowMs)
+            modifiers.isActive(modifier) -> modifiers = modifiers.release(modifier)
+            // With Ctrl, Alt or Shift on, Meta joins the combination being built.
+            modifiers.anyMetaActive -> modifiers = modifiers.arm(modifier)
+            else -> dispatcher.pressMetaAlone()
+        }
         refreshAutoCapital()
     }
+
+    /**
+     * Whether a tap on [modifier] presses it by itself, so that only a long press turns it on, for
+     * one key: Meta in a terminal field, where a remote desktop opens its Start menu with it.
+     */
+    private fun pressedAlone(modifier: ModifierKey): Boolean = modifier == ModifierKey.META && terminalField
 
     /** The modifier [key] stands for right now: its Fn meaning while Fn is active (Alt is Meta then), else its own. */
     fun modifierFor(key: Key): ModifierKey? {
@@ -1018,12 +1030,15 @@ class KeyboardController(
         modifiers = modifiers.releaseHold(modifier)
         if (pendingLocks.remove(modifier)) {
             val chorded = usedHolds.remove(modifier)
-            if (!chorded) modifiers = modifiers.longPress(modifier)
+            if (!chorded) modifiers = longPressed(modifier)
             // No tap follows a long press to take the key's Fn meaning off the books.
             pressedAs.remove(key.id)
         }
         refreshAutoCapital()
     }
+
+    private fun longPressed(modifier: ModifierKey): Modifiers =
+        if (pressedAlone(modifier)) modifiers.arm(modifier) else modifiers.longPress(modifier)
 
     /** Whether [key] repeats while held down in the current modifier state. */
     fun repeats(key: Key): Boolean {
@@ -1109,7 +1124,7 @@ class KeyboardController(
                 val modifier = pressedAs[key.id] ?: action.modifier
                 if (modifier in modifiers.held) pendingLocks += modifier
                 else {
-                    modifiers = modifiers.longPress(modifier)
+                    modifiers = longPressed(modifier)
                     refreshAutoCapital()
                 }
             }
