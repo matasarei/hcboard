@@ -88,4 +88,54 @@ class TapOrderTest {
         taps.end(shift, false)
         assertEquals(listOf("q"), output)
     }
+
+    @Test fun repeatingOrderedLetterDoesNotSendExtraTap() {
+        taps.down(a)
+        taps.down(b)
+        assertTrue(taps.startRepeat(b))
+        assertTrue(taps.startRepeat(b))
+        taps.down(c)
+        taps.end(c, true)
+        taps.end(a, true)
+        taps.end(b, false)
+        assertEquals(listOf("q", "e"), output)
+    }
+
+    @Test fun unorderedKeyFlushesEarlierPendingLetters() {
+        val shift = shiftKey()
+        val symbols = Key("?123", KeyAction.SwitchLayer(LayerId.SYMBOLS))
+        taps.down(a)
+        taps.down(shift)
+        taps.end(shift, true)
+        taps.down(b)
+        taps.end(b, true)
+        taps.end(a, true)
+        assertEquals(listOf("q", shift.label, "w"), output)
+
+        output.clear()
+        taps.down(a)
+        taps.down(symbols)
+        taps.end(symbols, true)
+        taps.end(a, false)
+        assertEquals(listOf("q", symbols.label), output)
+    }
+
+    @Test fun modifierDoesNotFlushLettersPressedAfterIt() {
+        val ctrl = Key("Ctrl", KeyAction.Modifier(ModifierKey.CTRL))
+        taps.down(ctrl)
+        taps.down(a)
+        taps.end(ctrl, true)
+        taps.end(a, true)
+        assertEquals(listOf(ctrl.label, "q"), output)
+    }
+
+    @Test fun beginHoldFlushesEarlierLettersBeforeLongPress() {
+        taps.down(a)
+        taps.down(b)
+        taps.beginHold(b)
+        output.add("LONG_B")
+        taps.end(b, false)
+        taps.end(a, true)
+        assertEquals(listOf("q", "LONG_B"), output)
+    }
 }

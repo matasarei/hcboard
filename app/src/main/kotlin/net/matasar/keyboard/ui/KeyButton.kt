@@ -160,7 +160,7 @@ fun KeyButton(
                         delay(REPEAT_DELAY_MS)
                         while (isActive) {
                             repeated = true
-                            if (!currentCallbacks.onRepeat(currentKey)) break
+                            if (!currentCallbacks.onRepeat(pressedKey ?: currentKey)) break
                             delay(REPEAT_INTERVAL_MS)
                         }
                     }
@@ -177,7 +177,7 @@ fun KeyButton(
 
             override fun onLongPress(): LongPressResult {
                 if (currentRepeats) return LongPressResult.HANDLED
-                return currentCallbacks.onLongPress(currentKey, bounds)
+                return currentCallbacks.onLongPress(pressedKey ?: currentKey, bounds)
             }
 
             override fun onLongPressMove(position: Offset) =

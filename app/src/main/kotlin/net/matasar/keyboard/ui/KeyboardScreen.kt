@@ -418,8 +418,12 @@ private class KeyScreenCallbacks(
     var wideBoard = false
 
     override fun onPressStart(key: Key, bounds: Rect) {
-        taps.down(key)
-        if (key.action is KeyAction.Modifier) controller.onModifierPressStart(key)
+        if (key.action is KeyAction.Modifier) {
+            taps.flush()
+            controller.onModifierPressStart(key)
+        } else {
+            taps.down(key)
+        }
         if (controller.repeats(key)) controller.onRepeatPressStart()
         if (feel.previews && !controller.passwordField && key.showsPreview() && !controller.repeats(key)) {
             popups.preview = PressPreview(bounds, controller.displayLabel(key))
@@ -438,18 +442,21 @@ private class KeyScreenCallbacks(
     override fun onLongPress(key: Key, bounds: Rect): LongPressResult {
         if (!taps.canHold(key)) return LongPressResult.HANDLED
         val accents = controller.accentsFor(key)
-        val result = when {
+        return when {
             accents.isNotEmpty() -> {
+                taps.beginHold(key)
                 popups.preview = null
                 popups.accents = AccentChoice(bounds, accents, selected = 0)
                 LongPressResult.STEER
             }
             key.action == KeyAction.Space -> {
+                taps.beginHold(key)
                 lastX = bounds.center.x
                 controller.startTrackpad(trackpadStepPx)
                 LongPressResult.STEER
             }
             key.action == KeyAction.Shift || key.action is KeyAction.Modifier || key.action == KeyAction.SwitchLanguage -> {
+                taps.beginHold(key)
                 controller.onKeyLongPress(key)
                 LongPressResult.HANDLED
             }
@@ -462,14 +469,13 @@ private class KeyScreenCallbacks(
                 if (shifted == null) {
                     LongPressResult.NONE
                 } else {
+                    taps.beginHold(key)
                     if (popups.preview != null) popups.preview = PressPreview(bounds, shifted)
                     controller.onKeyLongPressShift(key)
                     LongPressResult.HANDLED
                 }
             }
         }
-        if (result != LongPressResult.NONE) taps.end(key, tap = false)
-        return result
     }
 
     override fun onLongPressMove(key: Key, rootPosition: Offset) {

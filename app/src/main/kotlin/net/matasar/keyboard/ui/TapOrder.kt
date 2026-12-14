@@ -11,7 +11,7 @@ import net.matasar.keyboard.layout.KeyAction
  */
 internal class TapOrder(private val dispatch: (Key) -> Unit) {
     private val pending = ArrayList<Key>(4)
-    private var repeatingDelete: Key? = null
+    private var repeating: Key? = null
 
     private fun ordered(key: Key) = when (key.action) {
         is KeyAction.Letter, is KeyAction.Text, KeyAction.Space, KeyAction.Enter, KeyAction.Backspace -> true
@@ -24,12 +24,32 @@ internal class TapOrder(private val dispatch: (Key) -> Unit) {
 
     fun canHold(key: Key) = !ordered(key) || pending.any { it === key }
 
+    /** Flush every pending key in contact order (e.g. before a modifier press starts a chord). */
+    fun flush() {
+        while (pending.isNotEmpty()) dispatch(pending.removeAt(0))
+    }
+
+    /** Flush older pending keys and remove [key] when a long-press action takes over. */
+    fun beginHold(key: Key) {
+        if (!ordered(key)) {
+            if (key.action !is KeyAction.Modifier) flush()
+            return
+        }
+        if (pending.none { it === key }) return
+        flushBefore(key)
+        pending.removeAt(0)
+    }
+
     fun startRepeat(key: Key): Boolean {
-        if (key.action != KeyAction.Backspace || repeatingDelete === key) return true
+        if (!ordered(key)) {
+            flush()
+            return true
+        }
+        if (repeating === key) return true
         if (!canHold(key)) return false
         flushBefore(key)
         pending.removeAt(0)
-        repeatingDelete = key
+        repeating = key
         return true
     }
 
@@ -38,9 +58,12 @@ internal class TapOrder(private val dispatch: (Key) -> Unit) {
     }
 
     fun end(key: Key, tap: Boolean) {
-        if (repeatingDelete === key) repeatingDelete = null
+        if (repeating === key) repeating = null
         if (!ordered(key)) {
-            if (tap) dispatch(key)
+            if (tap) {
+                if (key.action !is KeyAction.Modifier) flush()
+                dispatch(key)
+            }
             return
         }
         val index = pending.indexOfFirst { it === key }
