@@ -167,9 +167,9 @@ class KeyboardSmokeTest {
                 send(MotionEvent.ACTION_DOWN, 0)
                 send(MotionEvent.ACTION_POINTER_DOWN or second, 0, 1)
                 send(MotionEvent.ACTION_POINTER_UP or (if (spaceFirst) 0 else second), 0, 1)
-                // Allow the Space tap to commit and recompose the rows while a finger is still down.
-                if (spaceFirst) assertTrue(waitUntil(1_500) { fieldText() == "${expected}5 " })
-                device.waitForIdle()
+                // Allow the Space tap to recompose the rows while a finger is still down (kept well
+                // under the long-press timeout so the held Space does not enter trackpad mode).
+                SystemClock.sleep(100)
                 send(if (cancel) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP, if (spaceFirst) 1 else 0)
                 expected += if (cancel) "5 " else "5 6"
                 assertTrue("Expected '$expected', got '${fieldText()}'", waitUntil(2000) { fieldText() == expected })
