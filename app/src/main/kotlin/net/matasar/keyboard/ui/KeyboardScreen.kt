@@ -439,6 +439,7 @@ private class KeyScreenCallbacks(
 
     override fun onLongPress(key: Key, bounds: Rect): LongPressResult {
         if (!taps.canHold(key)) return LongPressResult.HANDLED
+        taps.flushBefore(key)
         val accents = controller.accentsFor(key)
         return when {
             accents.isNotEmpty() -> {

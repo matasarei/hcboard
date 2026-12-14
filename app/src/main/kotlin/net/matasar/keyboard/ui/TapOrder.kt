@@ -44,7 +44,8 @@ internal class TapOrder(private val dispatch: (Key) -> Unit) {
         return true
     }
 
-    private fun flushBefore(key: Key) {
+    fun flushBefore(key: Key) {
+        if (!ordered(key) || pending.none { it === key }) return
         while (pending.isNotEmpty() && pending.first() !== key) dispatch(pending.removeAt(0))
     }
 
