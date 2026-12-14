@@ -19,33 +19,24 @@ internal class TapOrder(private val dispatch: (Key) -> Unit) {
     }
 
     fun down(key: Key) {
-        if (ordered(key)) pending.add(key)
+        if (ordered(key)) pending.add(key) else flush()
     }
 
     fun canHold(key: Key) = !ordered(key) || pending.any { it === key }
 
-    /** Flush every pending key in contact order (e.g. before a modifier press starts a chord). */
-    fun flush() {
+    private fun flush() {
         while (pending.isNotEmpty()) dispatch(pending.removeAt(0))
     }
 
     /** Flush older pending keys and remove [key] when a long-press action takes over. */
     fun beginHold(key: Key) {
-        if (!ordered(key)) {
-            if (key.action !is KeyAction.Modifier) flush()
-            return
-        }
-        if (pending.none { it === key }) return
+        if (!ordered(key) || pending.none { it === key }) return
         flushBefore(key)
         pending.removeAt(0)
     }
 
     fun startRepeat(key: Key): Boolean {
-        if (!ordered(key)) {
-            flush()
-            return true
-        }
-        if (repeating === key) return true
+        if (!ordered(key) || repeating === key) return true
         if (!canHold(key)) return false
         flushBefore(key)
         pending.removeAt(0)
@@ -60,10 +51,7 @@ internal class TapOrder(private val dispatch: (Key) -> Unit) {
     fun end(key: Key, tap: Boolean) {
         if (repeating === key) repeating = null
         if (!ordered(key)) {
-            if (tap) {
-                if (key.action !is KeyAction.Modifier) flush()
-                dispatch(key)
-            }
+            if (tap) dispatch(key)
             return
         }
         val index = pending.indexOfFirst { it === key }

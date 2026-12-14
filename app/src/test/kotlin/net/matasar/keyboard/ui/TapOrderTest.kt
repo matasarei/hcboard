@@ -129,6 +129,25 @@ class TapOrderTest {
         assertEquals(listOf(ctrl.label, "q"), output)
     }
 
+    @Test fun shiftRollDoesNotFlushLetterPressedAfterShift() {
+        val shift = shiftKey()
+        taps.down(shift)
+        taps.down(a)
+        taps.end(shift, true)
+        taps.end(a, true)
+        assertEquals(listOf(shift.label, "q"), output)
+    }
+
+    @Test fun modifierDownFlushesEarlierPendingLetters() {
+        val ctrl = Key("Ctrl", KeyAction.Modifier(ModifierKey.CTRL))
+        taps.down(a)
+        taps.down(ctrl)
+        assertEquals(listOf("q"), output)
+        taps.end(ctrl, false)
+        taps.end(a, true)
+        assertEquals(listOf("q"), output)
+    }
+
     @Test fun beginHoldFlushesEarlierLettersBeforeLongPress() {
         taps.down(a)
         taps.down(b)
