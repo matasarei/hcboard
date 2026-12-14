@@ -49,9 +49,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -254,7 +256,8 @@ fun KeyButton(
     ) {
         if (!showLabel) return@Box
         // Every key centers its main glyph in the key, so all letters in a row share the exact
-        // same vertical center and baseline.
+        // same vertical center and baseline (lowercase phone letters add a uniform upward lift so
+        // their x-height sits near the optical center while keeping that shared baseline).
         //
         // On keys with alts, compact legends sit in the top corners (the shifted symbol top-start,
         // the Fn meaning top-end) above the centered glyph. On the 60% board (legendBand = true),
@@ -318,7 +321,7 @@ fun KeyButton(
                         // Align the x-height on a shared baseline. Keep icons, capitals,
                         // touch bounds and the PC board with corner legends unchanged.
                         !sizedForLegendLine && key.action is KeyAction.Letter && label.firstOrNull()?.isLowerCase() == true ->
-                            Modifier.offset(y = (-2).dp * (size.value / 26f))
+                            Modifier.offset { IntOffset(0, (-size.toPx() * Dimens.lowercaseGlyphLiftRatio).roundToInt()) }
                         else -> Modifier
                     },
                 )

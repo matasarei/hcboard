@@ -82,6 +82,25 @@ class KeyMetricsTest {
     }
 
     @Test
+    fun `the lifted lowercase plain glyph stays inside the key across all heights`() {
+        var height = 26f
+        while (height <= 56f) {
+            val key = height.dp
+            val glyph = Dimens.plainGlyphSize(key)
+            val glyphLineBox = glyph.value * Dimens.glyphLineHeightRatio
+            val lift = Dimens.lowercaseGlyphLift(glyph).value
+            val topMargin = (height - glyphLineBox) / 2f - lift
+            assertTrue(topMargin >= 0f, "lifted lowercase glyph overflows top at ${height}dp (topMargin=$topMargin)")
+            height += 0.4f
+        }
+        assertEquals(2f, Dimens.lowercaseGlyphLift(Dimens.plainGlyphSize(46.dp)).value, 0.001f)
+        assertTrue(
+            Dimens.lowercaseGlyphLift(Dimens.plainGlyphSize(36.8.dp)) <
+                Dimens.lowercaseGlyphLift(Dimens.plainGlyphSize(46.dp)),
+        )
+    }
+
+    @Test
     fun `width scale adds proportional side padding and keeps unit width positive`() {
         val screenWidths = listOf(360.dp, 390.dp, 412.dp)
         val scales = listOf(0.7f, 0.75f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f)
