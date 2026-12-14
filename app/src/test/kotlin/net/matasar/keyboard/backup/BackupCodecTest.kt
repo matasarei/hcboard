@@ -24,7 +24,7 @@ class BackupCodecTest {
 
     private val settings = Settings(
         theme = ThemeChoice.DARK, accent = AccentColour.TEAL, enabledLanguages = setOf("en_US", "uk"), currentLanguage = "uk",
-        bulgarianLayout = BulgarianLayout.STANDARD, doubleSpacePeriod = false, portugueseSpelling = PortugueseSpelling.BRAZIL,
+        bulgarianLayout = BulgarianLayout.STANDARD, doubleSpacePeriod = false, returnToLetters = true, portugueseSpelling = PortugueseSpelling.BRAZIL,
         globeTap = GlobeTap.NEXT, previousLanguage = "en_US",
         phoneBoardSide = BoardSide.RIGHT, wideWidthOwn = true, wideWidthScale = 0.8f, globeSide = GlobeSide.RIGHT,
     )
@@ -58,11 +58,12 @@ class BackupCodecTest {
     @Test
     fun `a backup made before the bulgarian layout and the double-space setting reads their defaults`() {
         val text = encode(emptyList(), passphrase = null)
-        val old = text.replace(Regex(",?\\s*\"(bulgarianLayout|doubleSpacePeriod)\":\\s*(\"[A-Z]+\"|false)"), "")
-        assertTrue("bulgarianLayout" !in old && "doubleSpacePeriod" !in old, "the new fields were not taken out of the file")
+        val old = text.replace(Regex(",?\\s*\"(bulgarianLayout|doubleSpacePeriod|returnToLetters)\":\\s*(\"[A-Z]+\"|false|true)"), "")
+        assertTrue("bulgarianLayout" !in old && "doubleSpacePeriod" !in old && "returnToLetters" !in old, "the new fields were not taken out of the file")
         val restored = BackupCodec.open(BackupCodec.read(old), null).settings
         assertEquals(BulgarianLayout.PHONETIC, restored.bulgarianLayout)
         assertTrue(restored.doubleSpacePeriod)
+        assertFalse(restored.returnToLetters)
     }
 
     @Test

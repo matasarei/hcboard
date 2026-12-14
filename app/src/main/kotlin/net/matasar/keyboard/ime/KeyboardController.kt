@@ -832,7 +832,7 @@ class KeyboardController(
     private val doubleTapWindowMs: Long get() = if (doubleTapLock) Latch.DOUBLE_TAP_WINDOW_MS else 0L
 
     fun onKey(key: Key) {
-        if (key.action == KeyAction.Enter || key.action is KeyAction.KeyCode) returnOnSpace = false
+        if (key.action == KeyAction.Enter) returnOnSpace = false
         if (key.action == KeyAction.Backspace) returnOnSpace = canReturnOnSpace()
         if (key.action != KeyAction.SwitchLanguage) globeTapsInARow = false
         wordToAdd = null
@@ -901,15 +901,16 @@ class KeyboardController(
             }
             KeyAction.Space -> {
                 val previous = lastSpaceAt
+                val shouldReturn = returnOnSpace
                 lastSpaceAt = null
+                returnOnSpace = false
                 when {
                     modifiers.anyMetaActive -> sendCombo(" ", key)
                     periodShortcut(previous) -> { dispatcher.replaceWordBeforeCursor(" ", ". "); candidates = null }
                     else -> {
                         commitSeparator(" ")
                         lastSpaceAt = clock()
-                        if (returnOnSpace && canReturnOnSpace()) layer = LayerId.LETTERS
-                        returnOnSpace = false
+                        if (shouldReturn && canReturnOnSpace()) layer = LayerId.LETTERS
                     }
                 }
                 afterKey()
@@ -934,6 +935,7 @@ class KeyboardController(
                 layer = action.layer
             }
             is KeyAction.KeyCode -> {
+                returnOnSpace = false
                 val code = if (modifiers.isActive(ModifierKey.FN) && action.fnKeyCode != null) action.fnKeyCode else action.keyCode
                 dispatcher.sendKey(code, modifiers.metaState())
                 candidates = null

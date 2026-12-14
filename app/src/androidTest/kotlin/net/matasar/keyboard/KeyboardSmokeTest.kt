@@ -14,6 +14,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import net.matasar.keyboard.layout.Languages
+import net.matasar.keyboard.layout.LayerId
 import net.matasar.keyboard.settings.Prefs
 import net.matasar.keyboard.settings.SettingsActivity
 import net.matasar.keyboard.ui.Dimens
@@ -131,7 +132,13 @@ class KeyboardSmokeTest {
             ins.runOnMainSync { controller.returnToLetters = true }
             var expected = ""
             for ((spaceFirst, cancel) in listOf(true to false, false to false, true to true)) {
-                clickKey("Symbols")
+                var opened = false
+                repeat(3) {
+                    if (opened) return@repeat
+                    clickKey("Symbols")
+                    opened = waitUntil(1_500) { controller.layer == LayerId.SYMBOLS }
+                }
+                assertTrue("symbols page did not open", opened)
                 clickKey("5")
                 val points = listOf(spaceCentre(), keyCentre("6"))
                 val down = SystemClock.uptimeMillis()
@@ -160,8 +167,9 @@ class KeyboardSmokeTest {
                 send(MotionEvent.ACTION_DOWN, 0)
                 send(MotionEvent.ACTION_POINTER_DOWN or second, 0, 1)
                 send(MotionEvent.ACTION_POINTER_UP or (if (spaceFirst) 0 else second), 0, 1)
-                // Allow the Space tap to recompose the rows while a finger is still down.
-                SystemClock.sleep(100)
+                // Allow the Space tap to commit and recompose the rows while a finger is still down.
+                if (spaceFirst) assertTrue(waitUntil(1_500) { fieldText() == "${expected}5 " })
+                device.waitForIdle()
                 send(if (cancel) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP, if (spaceFirst) 1 else 0)
                 expected += if (cancel) "5 " else "5 6"
                 assertTrue("Expected '$expected', got '${fieldText()}'", waitUntil(2000) { fieldText() == expected })

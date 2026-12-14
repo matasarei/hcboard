@@ -165,7 +165,10 @@ emulator profile is `medium_phone`; boot it headless with
   period and a return as wide as English's backspace (the globe sits between the period and
   return instead under `Settings.globeSide`, phone only); a quick double space after a word types ". "
   (`KeyboardController.periodShortcut`, prose fields only, the `doubleSpacePeriod` setting); the
-  symbol pages are the iPhone's 123 and #+= (`LayerId.CODE`).
+  symbol pages are the iPhone's 123 and #+= (`LayerId.CODE`), and `Settings.returnToLetters` (off
+  by default) returns to letters on Space after typing or deleting on a symbol page (except in
+  terminals and number fields), while `KeyScreenCallbacks.heldSymbols` keeps the symbol row
+  composed until any overlapping second finger lifts.
   Bulgarian has two boards, Phonetic (default) and Standard/БДС (`Settings.bulgarianLayout`,
   `Languages.resolve`): one language, tag and subtype, so the Standard copy is not in
   `Languages.all`, and the layout caches key on the resolved language. Portuguese (`pt`) has two

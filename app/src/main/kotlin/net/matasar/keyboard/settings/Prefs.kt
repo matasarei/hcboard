@@ -68,6 +68,7 @@ data class Settings(
     val autoCapitalize: Boolean = true,
     /** A quick second Space after a word types ". ", as on the iPhone. */
     val doubleSpacePeriod: Boolean = true,
+    /** Space returns from a symbol page to letters after typing or deleting there (except terminals and number fields). */
     val returnToLetters: Boolean = false,
     val glide: Boolean = true,
     val glideTrail: Boolean = true,

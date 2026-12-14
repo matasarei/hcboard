@@ -434,7 +434,6 @@ private class KeyScreenCallbacks(
 
     override fun onPressStart(key: Key, bounds: Rect) {
         taps.down(key)
-        if (!taps.hasPending) heldSymbols = null
         if (key.action is KeyAction.Modifier) controller.onModifierPressStart(key)
         if (controller.repeats(key)) controller.onRepeatPressStart()
         if (feel.previews && !controller.passwordField && key.showsPreview() && !controller.repeats(key)) {

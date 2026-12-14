@@ -184,5 +184,11 @@ class SymbolSpaceTest {
         assertTrue(controller.onKeyRepeat(keys.first { it.action == KeyAction.Backspace }))
         controller.onKey(space)
         assertEquals(LayerId.LETTERS, controller.layer)
+        controller.onKey(page)
+        controller.onKey(keys.first { it.label == "5" })
+        controller.onKey(keys.first { it.action == KeyAction.Modifier(ModifierKey.FN) })
+        controller.onKey(keys.first { it.label == "3" })
+        controller.onKey(space)
+        assertEquals(LayerId.SYMBOLS, controller.layer)
     }
 }
