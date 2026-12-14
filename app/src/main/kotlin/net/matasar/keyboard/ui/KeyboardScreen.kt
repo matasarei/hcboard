@@ -244,6 +244,16 @@ private fun LayerGrid(
         // the previous board's keys behind.
         val letterBounds = remember(layout) { mutableStateMapOf<Char, Rect>() }
         val longPressMs = LocalViewConfiguration.current.longPressTimeoutMillis
+        val base = if (wide) Dimens.wideSidePadding else Dimens.sidePadding
+        val insetX = if (wide) 0.dp else Dimens.keyGap / 2
+        val sidePadding = SideRoom(left = base + room.left - insetX, right = base + room.right - insetX)
+        // The gaps follow the height setting too: keys shrunk to 80% under full-size gaps read as
+        // small keys floating in space.
+        val rowGap = (if (wide) Dimens.wideRowGap else Dimens.rowGap) * feel.heightScale
+        // Short windows (a phone in landscape) get shorter keys so the whole board stays on screen.
+        val insetY = if (wide) 0.dp else rowGap / 2
+        val insetXPx = rememberUpdatedState(with(density) { insetX.toPx() })
+        val insetYPx = rememberUpdatedState(with(density) { insetY.toPx() })
         // Keyed on the bounds map too: a new layout brings a new map, and the detector must restart
         // with it rather than keep classifying against the previous alphabet.
         val glideListener = remember(controller, popups, feel, letterBounds) {
@@ -258,7 +268,7 @@ private fun LayerGrid(
 
                 override fun onGlideEnd(path: List<GlidePoint>) {
                     popups.trail = emptyList()
-                    controller.onGlideEnd(path, glideKeys(letterBounds))
+                    controller.onGlideEnd(path, glideKeys(letterBounds, insetXPx.value, insetYPx.value))
                 }
 
                 override fun onGlideCancel() {
@@ -275,14 +285,6 @@ private fun LayerGrid(
         val split = layout.splits[layer.id]?.takeIf {
             shouldSplit(feel.split, wide, hingeSeparating = hinge != null, phoneLandscape = isPhoneLandscape(configuration.screenWidthDp, configuration.screenHeightDp))
         }
-        val base = if (wide) Dimens.wideSidePadding else Dimens.sidePadding
-        val insetX = if (wide) 0.dp else Dimens.keyGap / 2
-        val sidePadding = SideRoom(left = base + room.left - insetX, right = base + room.right - insetX)
-        // The gaps follow the height setting too: keys shrunk to 80% under full-size gaps read as
-        // small keys floating in space.
-        val rowGap = (if (wide) Dimens.wideRowGap else Dimens.rowGap) * feel.heightScale
-        // Short windows (a phone in landscape) get shorter keys so the whole board stays on screen.
-        val insetY = if (wide) 0.dp else rowGap / 2
         val rows = layer.rows.size + (if (controller.developerMode && !wide) 1 else 0)
         @SuppressLint("ConfigurationScreenWidthHeight")
         val budget = configuration.screenHeightDp.dp * Dimens.maxHeightFraction -

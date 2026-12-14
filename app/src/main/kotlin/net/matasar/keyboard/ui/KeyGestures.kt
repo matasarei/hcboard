@@ -36,8 +36,14 @@ interface KeyGestureListener {
  * third of the key's width, [GlideGesture.MOVED_FRACTION], the glide's own rule — before the
  * long-press timeout is no long press: it types on release, or the glide takes it.
  */
-fun Modifier.keyGestures(key: Any, longPressMs: Long, listener: KeyGestureListener, movedCancelsLongPress: Boolean = false): Modifier =
-    pointerInput(key, listener, movedCancelsLongPress) {
+fun Modifier.keyGestures(
+    key: Any,
+    longPressMs: Long,
+    listener: KeyGestureListener,
+    movedCancelsLongPress: Boolean = false,
+    horizontalInsetPx: Float = 0f,
+): Modifier =
+    pointerInput(key, listener, movedCancelsLongPress, horizontalInsetPx) {
         awaitEachGesture {
             var down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (down.isConsumed) return@awaitEachGesture
@@ -50,7 +56,7 @@ fun Modifier.keyGestures(key: Any, longPressMs: Long, listener: KeyGestureListen
                 var longPressed = false
                 var up = false
                 var setOff = false
-                val setOffPx = size.width * GlideGesture.MOVED_FRACTION
+                val setOffPx = (size.width - horizontalInsetPx * 2).coerceAtLeast(0f) * GlideGesture.MOVED_FRACTION
                 // Pointer timestamps are on the uptime clock; compare against the same clock.
                 var deadline = down.uptimeMillis + longPressMs
                 while (!up && !longPressed) {

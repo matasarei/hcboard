@@ -57,9 +57,9 @@ fun Modifier.glideDetector(
             // start one from the final movement reported only on finger-up.
             if (!gliding && event.changes.size > 1) return@awaitEachGesture
             val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+            if (!gliding && !change.pressed) return@awaitEachGesture
             // Nothing runs before this detector on the Initial pass, so a change that arrives
             // already consumed is a cancellation: the pointer went to the system.
-            if (!gliding && !change.pressed) return@awaitEachGesture
             if (change.isConsumed) {
                 if (gliding) listener.onGlideCancel()
                 return@awaitEachGesture
@@ -94,6 +94,18 @@ fun Modifier.glideDetector(
  * apostrophe key (Ukrainian, French) is not a glide stop, so розв'язок is glided as розвязок and
  * the classifier skips the apostrophe, which has no key.
  */
-internal fun glideKeys(letterBounds: Map<Char, Rect>): List<GlideKey> =
+internal fun glideKeys(
+    letterBounds: Map<Char, Rect>,
+    horizontalInsetPx: Float = 0f,
+    verticalInsetPx: Float = 0f,
+): List<GlideKey> =
     letterBounds.filterKeys { it.isLetter() }
-        .map { (char, rect) -> GlideKey(char, rect.center.x, rect.center.y, rect.width, rect.height) }
+        .map { (char, rect) ->
+            GlideKey(
+                char = char,
+                centerX = rect.center.x,
+                centerY = rect.center.y,
+                width = (rect.width - horizontalInsetPx * 2).coerceAtLeast(1f),
+                height = (rect.height - verticalInsetPx * 2).coerceAtLeast(1f),
+            )
+        }

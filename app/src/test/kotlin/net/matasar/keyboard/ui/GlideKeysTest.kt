@@ -18,4 +18,14 @@ class GlideKeysTest {
         assertEquals(25f, keys.last().centerX)
         assertEquals(10f, keys.last().centerY)
     }
+
+    @Test
+    fun `gutter insets are subtracted from key sizes without moving the center`() {
+        val bounds = mapOf('a' to Rect(0f, 0f, 40f, 56f))
+        val key = glideKeys(bounds, horizontalInsetPx = 2.5f, verticalInsetPx = 5f).single()
+        assertEquals(20f, key.centerX)
+        assertEquals(28f, key.centerY)
+        assertEquals(35f, key.width)
+        assertEquals(46f, key.height)
+    }
 }
