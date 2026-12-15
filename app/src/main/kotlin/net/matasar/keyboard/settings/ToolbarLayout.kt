@@ -1,6 +1,12 @@
 package net.matasar.keyboard.settings
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /** Every button that can sit on the keyboard's top toolbar. */
 @Serializable
@@ -26,7 +32,9 @@ enum class ToolbarSide { LEFT, RIGHT }
  */
 @Serializable
 data class ToolbarLayout(
+    @Serializable(with = ToolbarButtonListSerializer::class)
     val left: List<ToolbarButtonId> = DEFAULT_LEFT,
+    @Serializable(with = ToolbarButtonListSerializer::class)
     val right: List<ToolbarButtonId> = DEFAULT_RIGHT,
 ) {
     operator fun contains(id: ToolbarButtonId): Boolean = id in left || id in right
@@ -126,4 +134,22 @@ data class ToolbarLayout(
 fun foldSide(visibleLeft: List<ToolbarButtonId>, visibleRight: List<ToolbarButtonId>): ToolbarSide? = when {
     visibleLeft.size >= visibleRight.size -> ToolbarSide.LEFT.takeIf { visibleLeft.size > 1 }
     else -> ToolbarSide.RIGHT.takeIf { visibleRight.size > 1 }
+}
+
+/**
+ * Serializes a side's button list as enum names, dropping unknown names on decode so a backup from
+ * a newer version that adds a toolbar button still imports cleanly.
+ */
+internal object ToolbarButtonListSerializer : KSerializer<List<ToolbarButtonId>> {
+    private val delegate = ListSerializer(String.serializer())
+    override val descriptor: SerialDescriptor = delegate.descriptor
+
+    override fun serialize(encoder: Encoder, value: List<ToolbarButtonId>) {
+        delegate.serialize(encoder, value.map { it.name })
+    }
+
+    override fun deserialize(decoder: Decoder): List<ToolbarButtonId> =
+        delegate.deserialize(decoder).mapNotNull { name ->
+            runCatching { ToolbarButtonId.valueOf(name) }.getOrNull()
+        }
 }

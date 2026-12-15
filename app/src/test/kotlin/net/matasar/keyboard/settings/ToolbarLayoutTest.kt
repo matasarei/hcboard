@@ -140,6 +140,14 @@ class ToolbarLayoutTest {
             ToolbarLayout.DEFAULT,
             json.decodeFromString(ToolbarLayout.serializer(), json.encodeToString(ToolbarLayout.serializer(), ToolbarLayout.DEFAULT)),
         )
+        // A backup from a newer version with an unknown button name drops only the unknown name.
+        assertEquals(
+            ToolbarLayout(left = listOf(ToolbarButtonId.SETTINGS), right = listOf(ToolbarButtonId.HIDE)),
+            json.decodeFromString(
+                ToolbarLayout.serializer(),
+                """{"left":["SETTINGS","FUTURE_BTN"],"right":["HIDE","ANOTHER_FUTURE"]}""",
+            ),
+        )
     }
 
     @Test
