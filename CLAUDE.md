@@ -172,11 +172,16 @@ emulator profile is `medium_phone`; boot it headless with
   spellings, Portugal (default, `pt_PT.txt`) and Brazil (`pt_BR.txt`), picked by
   `Settings.portugueseSpelling`: a word list, not a layout, chosen with Russian's Bulgarian vocabulary
   in `Languages.assetFor`. It was `pt_BR` before; `Languages.migrateTag` carries stored settings,
-  custom words and backups over. The globe key exists only with two or more languages enabled; a
+  custom words and backups over. The globe key exists only with two or more languages enabled
+  (`Settings.globeKey`: `BOTH` by default, `PHONE_ONLY` to give the 60% board back its Meta key, or
+  `OFF` to rely on Android's own switcher; the space bar still names the active language whenever
+  two or more are enabled); a
   first tap goes back to `Settings.previousLanguage` (`GlobeTap.LAST_USED`, the default, as on an
   iPhone; `setCurrentLanguage` stores the language it replaces) and taps in a row after it go on
   through `Languages.next`, all the way round, until another key or a new field ends the run; with
-  `NEXT` (as on Gboard) every tap goes on. A choice on the Languages screen, greyed out below three languages (Globe position below two): both always show, so switching a language on never moves the rows. The persisted
+  `NEXT` (as on Gboard) every tap goes on. All three globe choices live on the Languages screen,
+  always shown so switching a language on never moves the rows (greyed out below two languages,
+  Globe position when off on phone, Globe key tap below three or when off). The persisted
   current language is authoritative and the service follows changes to it. The enabled set is the
   keyboard's own, and Android mirrors it: `method.xml` declares a subtype per language (native-name
   label, fixed `subtypeId` = `Language.subtypeId` = its hash code; `MethodXmlTest` pins both, run it
