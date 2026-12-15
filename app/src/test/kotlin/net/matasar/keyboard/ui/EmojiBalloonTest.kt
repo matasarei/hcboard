@@ -7,7 +7,7 @@ class EmojiBalloonTest {
 
     @Test
     fun `balloon centers under a middle button and points straight at it`() {
-        val p = placeEmojiBalloon(
+        val p = placeAnchoredBalloon(
             anchorCenterX = 500f,
             balloonWidthPx = 300f,
             rootWidthPx = 1000f,
@@ -20,7 +20,7 @@ class EmojiBalloonTest {
 
     @Test
     fun `balloon clamps to left and right edges while pointer tracks button center`() {
-        val left = placeEmojiBalloon(
+        val left = placeAnchoredBalloon(
             anchorCenterX = 40f,
             balloonWidthPx = 300f,
             rootWidthPx = 400f,
@@ -30,7 +30,7 @@ class EmojiBalloonTest {
         assertEquals(12f, left.leftPx)
         assertEquals(28f, left.pointerXInBalloonPx)
 
-        val right = placeEmojiBalloon(
+        val right = placeAnchoredBalloon(
             anchorCenterX = 360f,
             balloonWidthPx = 300f,
             rootWidthPx = 400f,
@@ -43,7 +43,7 @@ class EmojiBalloonTest {
 
     @Test
     fun `pointer stays inside balloon corners even when anchor is at the extreme edge`() {
-        val extremeLeft = placeEmojiBalloon(
+        val extremeLeft = placeAnchoredBalloon(
             anchorCenterX = 0f,
             balloonWidthPx = 300f,
             rootWidthPx = 400f,
@@ -53,7 +53,7 @@ class EmojiBalloonTest {
         assertEquals(12f, extremeLeft.leftPx)
         assertEquals(24f, extremeLeft.pointerXInBalloonPx)
 
-        val extremeRight = placeEmojiBalloon(
+        val extremeRight = placeAnchoredBalloon(
             anchorCenterX = 400f,
             balloonWidthPx = 300f,
             rootWidthPx = 400f,
@@ -66,7 +66,7 @@ class EmojiBalloonTest {
 
     @Test
     fun `balloon stays inside SideRoom insets on a narrowed board`() {
-        val narrowedRight = placeEmojiBalloon(
+        val narrowedRight = placeAnchoredBalloon(
             anchorCenterX = 140f,
             balloonWidthPx = 240f,
             rootWidthPx = 400f,
