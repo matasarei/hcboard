@@ -45,10 +45,9 @@ data class ToolbarLayout(
      * [ToolbarButtonId.SETTINGS] is restored at the front of the left side if missing.
      */
     fun sanitized(): ToolbarLayout {
-        val seen = LinkedHashSet<ToolbarButtonId>()
-        val cleanLeft = left.filter { seen.add(it) }.take(MAX_PER_SIDE).toMutableList()
-        val cleanRight = right.filter { seen.add(it) }.take(MAX_PER_SIDE)
-        if (ToolbarButtonId.SETTINGS !in seen) {
+        val cleanLeft = left.distinct().take(MAX_PER_SIDE).toMutableList()
+        val cleanRight = right.filterNot { it in cleanLeft }.distinct().take(MAX_PER_SIDE)
+        if (ToolbarButtonId.SETTINGS !in cleanLeft && ToolbarButtonId.SETTINGS !in cleanRight) {
             if (cleanLeft.size >= MAX_PER_SIDE) cleanLeft.removeAt(cleanLeft.lastIndex)
             cleanLeft.add(0, ToolbarButtonId.SETTINGS)
         }

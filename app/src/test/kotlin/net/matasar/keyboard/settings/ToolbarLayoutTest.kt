@@ -56,6 +56,33 @@ class ToolbarLayoutTest {
         assertEquals(4, noSettings.left.size)
         assertEquals(ToolbarButtonId.SETTINGS, noSettings.left.first())
         assertTrue(ToolbarButtonId.SETTINGS in noSettings)
+
+        // SETTINGS past the 4-item cap must still be restored, and an item truncated off left
+        // must not be falsely dropped from right as a duplicate.
+        val settingsPastCap = ToolbarLayout(
+            left = listOf(
+                ToolbarButtonId.PASSWORDS,
+                ToolbarButtonId.MACROS,
+                ToolbarButtonId.PASTE,
+                ToolbarButtonId.VOICE,
+                ToolbarButtonId.SETTINGS,
+            ),
+            right = listOf(ToolbarButtonId.HIDE),
+        ).sanitized()
+        assertTrue(ToolbarButtonId.SETTINGS in settingsPastCap)
+        assertEquals(4, settingsPastCap.left.size)
+
+        val truncatedNotDupe = ToolbarLayout(
+            left = listOf(
+                ToolbarButtonId.SETTINGS,
+                ToolbarButtonId.PASSWORDS,
+                ToolbarButtonId.MACROS,
+                ToolbarButtonId.PASTE,
+                ToolbarButtonId.HIDE,
+            ),
+            right = listOf(ToolbarButtonId.HIDE),
+        ).sanitized()
+        assertEquals(listOf(ToolbarButtonId.HIDE), truncatedNotDupe.right)
     }
 
     @Test
