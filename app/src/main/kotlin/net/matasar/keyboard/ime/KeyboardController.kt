@@ -43,8 +43,6 @@ import net.matasar.keyboard.layout.wideLayout
 import net.matasar.keyboard.macro.Macro
 import net.matasar.keyboard.macro.MacroField
 import net.matasar.keyboard.macro.MacroRunner
-import net.matasar.keyboard.settings.ToolbarButtonId
-import net.matasar.keyboard.settings.ToolbarLayout
 import net.matasar.keyboard.macro.MacroTooLong
 import net.matasar.keyboard.macro.typesSecrets
 import java.security.SecureRandom
@@ -56,6 +54,8 @@ import net.matasar.keyboard.nlp.CustomWord
 import net.matasar.keyboard.nlp.WordCandidates
 import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.settings.GlobeTap
+import net.matasar.keyboard.settings.ToolbarButtonId
+import net.matasar.keyboard.settings.ToolbarLayout
 
 /** The two things a key can ask of the service rather than the editor. */
 interface SystemActions {
