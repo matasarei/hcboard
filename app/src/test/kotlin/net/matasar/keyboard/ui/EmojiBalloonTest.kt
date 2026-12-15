@@ -63,4 +63,19 @@ class EmojiBalloonTest {
         assertEquals(88f, extremeRight.leftPx)
         assertEquals(276f, extremeRight.pointerXInBalloonPx)
     }
+
+    @Test
+    fun `balloon stays inside SideRoom insets on a narrowed board`() {
+        val narrowedRight = placeEmojiBalloon(
+            anchorCenterX = 140f,
+            balloonWidthPx = 240f,
+            rootWidthPx = 400f,
+            marginPx = 8f,
+            pointerInsetPx = 24f,
+            leftInsetPx = 100f,
+            rightInsetPx = 0f,
+        )
+        assertEquals(108f, narrowedRight.leftPx)
+        assertEquals(32f, narrowedRight.pointerXInBalloonPx)
+    }
 }

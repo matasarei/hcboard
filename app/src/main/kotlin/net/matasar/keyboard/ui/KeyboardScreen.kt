@@ -228,6 +228,7 @@ fun KeyboardScreen(
                 EmojiBalloon(
                     anchorCenterX = emojiAnchor?.center?.x,
                     haptics = feel.haptics,
+                    sidePadding = room,
                     onPick = controller::commitEmoji,
                     onDismiss = { controller.emojiBalloonOpen = false },
                 )

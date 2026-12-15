@@ -77,9 +77,12 @@ internal fun placeEmojiBalloon(
     rootWidthPx: Float,
     marginPx: Float,
     pointerInsetPx: Float,
+    leftInsetPx: Float = 0f,
+    rightInsetPx: Float = 0f,
 ): BalloonPlacement {
-    val maxLeft = (rootWidthPx - balloonWidthPx - marginPx).coerceAtLeast(marginPx)
-    val left = (anchorCenterX - balloonWidthPx / 2f).coerceIn(marginPx, maxLeft)
+    val minLeft = leftInsetPx + marginPx
+    val maxLeft = (rootWidthPx - rightInsetPx - balloonWidthPx - marginPx).coerceAtLeast(minLeft)
+    val left = (anchorCenterX - balloonWidthPx / 2f).coerceIn(minLeft, maxLeft)
     val maxPointer = (balloonWidthPx - pointerInsetPx).coerceAtLeast(pointerInsetPx)
     val pointerX = (anchorCenterX - left).coerceIn(pointerInsetPx, maxPointer)
     return BalloonPlacement(leftPx = left, pointerXInBalloonPx = pointerX)
@@ -93,6 +96,7 @@ internal fun placeEmojiBalloon(
 fun EmojiBalloon(
     anchorCenterX: Float?,
     haptics: Boolean,
+    sidePadding: SideRoom = SideRoom(0.dp, 0.dp),
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -117,20 +121,25 @@ fun EmojiBalloon(
         )
 
         val margin = 8.dp
-        val balloonWidth = minOf(304.dp, (maxWidth - margin * 2).coerceAtLeast(160.dp))
+        val boardWidth = (maxWidth - sidePadding.left - sidePadding.right).coerceAtLeast(160.dp)
+        val balloonWidth = minOf(304.dp, (boardWidth - margin * 2).coerceAtLeast(160.dp))
         val balloonMaxHeight = (maxHeight - 16.dp).coerceAtLeast(120.dp)
         val pointerWidth = 16.dp
         val pointerHeight = 8.dp
         val rootWidthPx = with(density) { maxWidth.toPx() }
+        val leftInsetPx = with(density) { sidePadding.left.toPx() }
+        val rightInsetPx = with(density) { sidePadding.right.toPx() }
         val balloonWidthPx = with(density) { balloonWidth.toPx() }
         val marginPx = with(density) { margin.toPx() }
         val pointerInsetPx = with(density) { 24.dp.toPx() }
         val placement = placeEmojiBalloon(
-            anchorCenterX = anchorCenterX ?: (rootWidthPx / 2f),
+            anchorCenterX = anchorCenterX ?: (leftInsetPx + (rootWidthPx - leftInsetPx - rightInsetPx) / 2f),
             balloonWidthPx = balloonWidthPx,
             rootWidthPx = rootWidthPx,
             marginPx = marginPx,
             pointerInsetPx = pointerInsetPx,
+            leftInsetPx = leftInsetPx,
+            rightInsetPx = rightInsetPx,
         )
         val shape = RoundedCornerShape(16.dp)
 
