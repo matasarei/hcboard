@@ -157,6 +157,7 @@ fun toolbarButtonIcon(id: ToolbarButtonId): Int = when (id) {
     ToolbarButtonId.VOICE -> R.drawable.ic_mic
     ToolbarButtonId.PASTE -> R.drawable.ic_clipboard
     ToolbarButtonId.HIDE -> R.drawable.ic_keyboard_hide
+    ToolbarButtonId.EMOJI -> R.drawable.ic_emoji
 }
 
 @Composable
@@ -187,6 +188,7 @@ private fun ToolbarItem(
         ToolbarButtonId.HIDE -> ToolbarButton(R.drawable.ic_keyboard_hide, "Hide keyboard", haptics = haptics) {
             actions.hideKeyboard()
         }
+        ToolbarButtonId.EMOJI -> ToolbarButton(R.drawable.ic_emoji, "Emoji", haptics = haptics) {}
     }
 }
 
