@@ -686,11 +686,7 @@ class KeyboardController(
         capsModes = info?.let { capsModesOf(it.inputType) } ?: 0
         autoCancelledAtMs = null
         suggestions = emptyList()
-        managerSheetOpen = false
-        macroSheetOpen = false
-        settingsSheetOpen = false
-        emojiBalloonOpen = false
-        emoticonBalloonOpen = false
+        closeToolbarSheets()
         languageSheetOpen = false
         clearCandidates()
         declined.clear()
@@ -715,11 +711,7 @@ class KeyboardController(
         pressedAs.clear()
         endTrackpad()
         suggestions = emptyList()
-        managerSheetOpen = false
-        macroSheetOpen = false
-        settingsSheetOpen = false
-        emojiBalloonOpen = false
-        emoticonBalloonOpen = false
+        closeToolbarSheets()
         // No field at all: TYPE_NULL, which no override reaches, so a stored answer landing late
         // cannot turn the strip back on after the field has gone.
         fieldInputType = InputType.TYPE_NULL
