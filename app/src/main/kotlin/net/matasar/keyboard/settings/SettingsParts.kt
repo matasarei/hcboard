@@ -27,6 +27,15 @@ internal fun PortugueseSpelling.label(): String = stringResource(
 )
 
 @Composable
+internal fun GlobeKey.label(): String = stringResource(
+    when (this) {
+        GlobeKey.BOTH -> R.string.languages_globe_key_both
+        GlobeKey.PHONE_ONLY -> R.string.languages_globe_key_phone_only
+        GlobeKey.OFF -> R.string.languages_globe_key_off
+    },
+)
+
+@Composable
 internal fun GlobeSide.label(): String = stringResource(
     when (this) {
         GlobeSide.LEFT -> R.string.languages_globe_side_left

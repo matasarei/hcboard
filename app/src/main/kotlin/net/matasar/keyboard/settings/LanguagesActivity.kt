@@ -109,8 +109,21 @@ private fun LanguagesScreen(settings: Settings, prefs: Prefs) {
     ) {
         Text(stringResource(R.string.languages_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.settings_languages_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Both globe choices always show, greyed out until they mean something: one appearing
+        // All globe choices always show, greyed out until they mean something: one appearing
         // above the list as a language is switched on would move the row under the finger.
+        Section(stringResource(R.string.languages_globe_key))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlobeKey.entries.forEach { mode ->
+                FilterChip(
+                    selected = settings.globeKey == mode,
+                    onClick = { scope.launch { prefs.setGlobeKey(mode) } },
+                    label = { Text(mode.label()) },
+                    // The globe exists from two languages on.
+                    enabled = settings.enabledLanguages.size > 1,
+                )
+            }
+        }
+        OptionHint(stringResource(R.string.languages_globe_key_hint))
         Section(stringResource(R.string.languages_globe_side))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlobeSide.entries.forEach { side ->
@@ -119,7 +132,7 @@ private fun LanguagesScreen(settings: Settings, prefs: Prefs) {
                     onClick = { scope.launch { prefs.setGlobeSide(side) } },
                     label = { Text(side.label()) },
                     // The globe exists from two languages on, and only the phone board moves it.
-                    enabled = settings.enabledLanguages.size > 1,
+                    enabled = settings.enabledLanguages.size > 1 && settings.globeKey.onPhone,
                 )
             }
         }
@@ -132,7 +145,7 @@ private fun LanguagesScreen(settings: Settings, prefs: Prefs) {
                     onClick = { scope.launch { prefs.setGlobeTap(tap) } },
                     label = { Text(tap.label()) },
                     // With two languages both ways toggle between them; the choice matters from three.
-                    enabled = settings.enabledLanguages.size > 2,
+                    enabled = settings.enabledLanguages.size > 2 && settings.globeKey != GlobeKey.OFF,
                 )
             }
         }

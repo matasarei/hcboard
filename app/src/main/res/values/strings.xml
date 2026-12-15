@@ -190,6 +190,11 @@
     <string name="languages_title">Languages</string>
     <string name="languages_section_on">On</string>
     <string name="languages_section_more">More languages</string>
+    <string name="languages_globe_key">Show globe key</string>
+    <string name="languages_globe_key_both">Both</string>
+    <string name="languages_globe_key_phone_only">Phone only</string>
+    <string name="languages_globe_key_off">Off</string>
+    <string name="languages_globe_key_hint">Hiding the globe relies on Android\'s own keyboard switcher, and gives the wide keyboard back its Meta key. Switch a second language on to choose.</string>
     <string name="languages_globe_side">Globe position</string>
     <string name="languages_globe_side_left">Left</string>
     <string name="languages_globe_side_right">Right</string>
