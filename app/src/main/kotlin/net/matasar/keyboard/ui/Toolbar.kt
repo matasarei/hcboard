@@ -141,7 +141,7 @@ fun Toolbar(
     }
 }
 
-private fun List<ToolbarButtonId>.hasOpenSheet(
+internal fun List<ToolbarButtonId>.hasOpenSheet(
     sheetOpen: Boolean,
     macroSheetOpen: Boolean,
     settingsSheetOpen: Boolean,
