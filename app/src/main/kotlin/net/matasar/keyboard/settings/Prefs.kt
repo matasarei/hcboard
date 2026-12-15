@@ -47,10 +47,10 @@ data class Settings(
     /** The digits across the top of the phone letters page; password fields show them regardless. */
     val numberRow: Boolean = false,
     val previews: Boolean = true,
-    /** On a phone, the strip's settings, passwords and macros fold behind a chevron until tapped. */
+    /** On a phone, the strip's larger side folds behind a chevron until tapped. */
     val foldToolbar: Boolean = true,
-    /** The strip's mic, which hands dictation to a voice keyboard; off for those who never want it. */
-    val voiceInput: Boolean = true,
+    /** Which buttons sit on the left and right sides of the top toolbar, in order. */
+    val toolbar: ToolbarLayout = ToolbarLayout.DEFAULT,
     /** The keyboard the mic hands off to, by input method id; null picks one automatically. */
     val voiceKeyboard: String? = null,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
@@ -121,6 +121,7 @@ fun Settings.sanitized(): Settings {
         widthScale = widthScale.coerceIn(Settings.MIN_WIDTH_SCALE, 1f),
         wideWidthScale = wideWidthScale.coerceIn(Settings.MIN_WIDTH_SCALE, 1f),
         bottomPaddingDp = bottomPaddingDp.coerceIn(0, Settings.MAX_BOTTOM_PADDING_DP),
+        toolbar = toolbar.sanitized(),
         enabledLanguages = languages,
         currentLanguage = current.takeIf { it in languages } ?: languages.first(),
         portugueseSpelling = if (legacyPortuguese) PortugueseSpelling.BRAZIL else portugueseSpelling,
@@ -137,7 +138,7 @@ fun Set<String>.withLanguage(tag: String, enabled: Boolean): Set<String> = when 
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "settings",
-    produceMigrations = { listOf(DropRemovedSettings, RenamePortugueseTag) },
+    produceMigrations = { listOf(DropRemovedSettings, RenamePortugueseTag, MigrateVoiceInputToToolbar) },
 )
 
 /**
@@ -178,6 +179,30 @@ internal object RenamePortugueseTag : DataMigration<Preferences> {
     override suspend fun cleanUp() = Unit
 }
 
+/**
+ * Replaces the old `voice_input` boolean with toolbar layout keys once, on first read after update:
+ * anyone who had turned the mic off keeps it off by omitting [ToolbarButtonId.VOICE] from the
+ * default right side; anyone who had it on simply drops the obsolete key.
+ */
+internal object MigrateVoiceInputToToolbar : DataMigration<Preferences> {
+    private val voiceInput = booleanPreferencesKey("voice_input")
+    private val toolbarLeft = stringPreferencesKey("toolbar_left")
+    private val toolbarRight = stringPreferencesKey("toolbar_right")
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean = voiceInput in currentData
+
+    override suspend fun migrate(currentData: Preferences): Preferences = currentData.toMutablePreferences().apply {
+        val voiceOn = this[voiceInput] ?: true
+        remove(voiceInput)
+        if (!voiceOn && toolbarLeft !in this && toolbarRight !in this) {
+            this[toolbarLeft] = ToolbarLayout.encodeSide(ToolbarLayout.DEFAULT_LEFT)
+            this[toolbarRight] = ToolbarLayout.encodeSide(ToolbarLayout.DEFAULT_RIGHT - ToolbarButtonId.VOICE)
+        }
+    }.toPreferences()
+
+    override suspend fun cleanUp() = Unit
+}
+
 /** The one place preferences are read and written. */
 class Prefs(private val context: Context) {
 
@@ -194,7 +219,14 @@ class Prefs(private val context: Context) {
             numberRow = p[NUMBER_ROW] ?: false,
             previews = p[PREVIEWS] ?: true,
             foldToolbar = p[FOLD_TOOLBAR] ?: true,
-            voiceInput = p[VOICE_INPUT] ?: true,
+            toolbar = if (TOOLBAR_LEFT !in p && TOOLBAR_RIGHT !in p) {
+                ToolbarLayout.DEFAULT
+            } else {
+                ToolbarLayout(
+                    left = p[TOOLBAR_LEFT]?.let(ToolbarLayout::decodeSide) ?: ToolbarLayout.DEFAULT_LEFT,
+                    right = p[TOOLBAR_RIGHT]?.let(ToolbarLayout::decodeSide) ?: ToolbarLayout.DEFAULT_RIGHT,
+                ).sanitized()
+            },
             voiceKeyboard = p[VOICE_KEYBOARD],
             theme = p[THEME]?.let { runCatching { ThemeChoice.valueOf(it) }.getOrNull() } ?: ThemeChoice.SYSTEM,
             accent = p[ACCENT]?.let { runCatching { AccentColour.valueOf(it) }.getOrNull() } ?: AccentColour.SYSTEM,
@@ -233,7 +265,13 @@ class Prefs(private val context: Context) {
     suspend fun setNumberRow(value: Boolean) = context.dataStore.edit { it[NUMBER_ROW] = value }
     suspend fun setPreviews(value: Boolean) = context.dataStore.edit { it[PREVIEWS] = value }
     suspend fun setFoldToolbar(value: Boolean) = context.dataStore.edit { it[FOLD_TOOLBAR] = value }
-    suspend fun setVoiceInput(value: Boolean) = context.dataStore.edit { it[VOICE_INPUT] = value }
+    suspend fun setToolbar(value: ToolbarLayout) {
+        val clean = value.sanitized()
+        context.dataStore.edit {
+            it[TOOLBAR_LEFT] = ToolbarLayout.encodeSide(clean.left)
+            it[TOOLBAR_RIGHT] = ToolbarLayout.encodeSide(clean.right)
+        }
+    }
     suspend fun setVoiceKeyboard(imeId: String?) = context.dataStore.edit { if (imeId == null) it.remove(VOICE_KEYBOARD) else it[VOICE_KEYBOARD] = imeId }
     suspend fun setTheme(value: ThemeChoice) = context.dataStore.edit { it[THEME] = value.name }
     suspend fun setAccent(value: AccentColour) = context.dataStore.edit { it[ACCENT] = value.name }
@@ -275,7 +313,8 @@ class Prefs(private val context: Context) {
             p[NUMBER_ROW] = s.numberRow
             p[PREVIEWS] = s.previews
             p[FOLD_TOOLBAR] = s.foldToolbar
-            p[VOICE_INPUT] = s.voiceInput
+            p[TOOLBAR_LEFT] = ToolbarLayout.encodeSide(s.toolbar.left)
+            p[TOOLBAR_RIGHT] = ToolbarLayout.encodeSide(s.toolbar.right)
             if (s.voiceKeyboard == null) p.remove(VOICE_KEYBOARD) else p[VOICE_KEYBOARD] = s.voiceKeyboard
             p[THEME] = s.theme.name
             p[ACCENT] = s.accent.name
@@ -345,7 +384,8 @@ class Prefs(private val context: Context) {
         val NUMBER_ROW = booleanPreferencesKey("number_row")
         val PREVIEWS = booleanPreferencesKey("previews")
         val FOLD_TOOLBAR = booleanPreferencesKey("fold_toolbar")
-        val VOICE_INPUT = booleanPreferencesKey("voice_input")
+        val TOOLBAR_LEFT = stringPreferencesKey("toolbar_left")
+        val TOOLBAR_RIGHT = stringPreferencesKey("toolbar_right")
         val VOICE_KEYBOARD = stringPreferencesKey("voice_keyboard")
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")

@@ -194,8 +194,7 @@ private fun SettingsScreen(settings: Settings, prefs: Prefs) {
         SwitchRow(stringResource(R.string.settings_return_to_letters), settings.returnToLetters) { scope.launch { prefs.setReturnToLetters(it) } }
         // The stored setting is whether the phone strip folds; the switch asks the opposite, which is what people look for.
         SwitchRow(stringResource(R.string.settings_always_show_toolbar), !settings.foldToolbar) { scope.launch { prefs.setFoldToolbar(!it) } }
-        SwitchRow(stringResource(R.string.settings_voice_input), settings.voiceInput) { scope.launch { prefs.setVoiceInput(it) } }
-        if (settings.voiceInput) {
+        if (ToolbarButtonId.VOICE in settings.toolbar) {
             VoiceKeyboardPicker(settings.voiceKeyboard) { scope.launch { prefs.setVoiceKeyboard(it) } }
         }
 
