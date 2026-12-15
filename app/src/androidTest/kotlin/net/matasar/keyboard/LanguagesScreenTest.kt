@@ -11,6 +11,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.settings.GlobeTap
 import net.matasar.keyboard.settings.Prefs
 import net.matasar.keyboard.settings.SettingsActivity
@@ -100,6 +101,7 @@ class LanguagesScreenTest {
         runBlocking {
             prefs.setLanguageEnabled("uk", true)
             prefs.setLanguageEnabled("ru", true)
+            prefs.setGlobeKey(GlobeKey.BOTH)
             prefs.setGlobeTap(GlobeTap.LAST_USED)
         }
         try {
@@ -118,6 +120,7 @@ class LanguagesScreenTest {
         } finally {
             runBlocking {
                 prefs.setGlobeTap(GlobeTap.LAST_USED)
+                prefs.setGlobeKey(GlobeKey.BOTH)
                 prefs.setLanguageEnabled("ru", false)
                 prefs.setLanguageEnabled("uk", false)
             }
