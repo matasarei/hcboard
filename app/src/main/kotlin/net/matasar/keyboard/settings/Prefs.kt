@@ -80,6 +80,8 @@ data class Settings(
     val bulgarianLayout: BulgarianLayout = BulgarianLayout.PHONETIC,
     /** Which Portuguese the word list spells: Portugal's, or Brazil's. */
     val portugueseSpelling: PortugueseSpelling = PortugueseSpelling.PORTUGAL,
+    /** Which boards show the built-in globe key when two or more languages are on. */
+    val globeKey: GlobeKey = GlobeKey.BOTH,
     /** What a globe tap does with three or more languages on. */
     val globeTap: GlobeTap = GlobeTap.LAST_USED,
     /** Which side of the phone's bottom row the globe sits on. */
@@ -212,6 +214,7 @@ class Prefs(private val context: Context) {
             ruBulgarianVocabulary = p[RU_BULGARIAN_VOCABULARY] ?: false,
             bulgarianLayout = p[BULGARIAN_LAYOUT]?.let { runCatching { BulgarianLayout.valueOf(it) }.getOrNull() } ?: BulgarianLayout.PHONETIC,
             portugueseSpelling = p[PORTUGUESE_SPELLING]?.let { runCatching { PortugueseSpelling.valueOf(it) }.getOrNull() } ?: PortugueseSpelling.PORTUGAL,
+            globeKey = p[GLOBE_KEY]?.let { runCatching { GlobeKey.valueOf(it) }.getOrNull() } ?: GlobeKey.BOTH,
             globeTap = p[GLOBE_TAP]?.let { runCatching { GlobeTap.valueOf(it) }.getOrNull() } ?: GlobeTap.LAST_USED,
             globeSide = p[GLOBE_SIDE]?.let { runCatching { GlobeSide.valueOf(it) }.getOrNull() } ?: GlobeSide.LEFT,
             previousLanguage = p[PREVIOUS_LANGUAGE],
@@ -249,6 +252,7 @@ class Prefs(private val context: Context) {
         if (was != tag) p[PREVIOUS_LANGUAGE] = was
         p[CURRENT_LANGUAGE] = tag
     }
+    suspend fun setGlobeKey(value: GlobeKey) = context.dataStore.edit { it[GLOBE_KEY] = value.name }
     suspend fun setGlobeTap(value: GlobeTap) = context.dataStore.edit { it[GLOBE_TAP] = value.name }
     suspend fun setGlobeSide(value: GlobeSide) = context.dataStore.edit { it[GLOBE_SIDE] = value.name }
     suspend fun setRuBulgarianVocabulary(value: Boolean) = context.dataStore.edit { it[RU_BULGARIAN_VOCABULARY] = value }
@@ -291,6 +295,7 @@ class Prefs(private val context: Context) {
             p[RU_BULGARIAN_VOCABULARY] = s.ruBulgarianVocabulary
             p[BULGARIAN_LAYOUT] = s.bulgarianLayout.name
             p[PORTUGUESE_SPELLING] = s.portugueseSpelling.name
+            p[GLOBE_KEY] = s.globeKey.name
             p[GLOBE_TAP] = s.globeTap.name
             p[GLOBE_SIDE] = s.globeSide.name
             if (s.previousLanguage == null) p.remove(PREVIOUS_LANGUAGE) else p[PREVIOUS_LANGUAGE] = s.previousLanguage
@@ -360,6 +365,7 @@ class Prefs(private val context: Context) {
         val RU_BULGARIAN_VOCABULARY = booleanPreferencesKey("ru_bulgarian_vocabulary")
         val BULGARIAN_LAYOUT = stringPreferencesKey("bulgarian_layout")
         val PORTUGUESE_SPELLING = stringPreferencesKey("portuguese_spelling")
+        val GLOBE_KEY = stringPreferencesKey("globe_key")
         val GLOBE_TAP = stringPreferencesKey("globe_tap")
         val GLOBE_SIDE = stringPreferencesKey("globe_side")
         val PREVIOUS_LANGUAGE = stringPreferencesKey("previous_language")

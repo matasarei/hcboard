@@ -8,6 +8,7 @@ import net.matasar.keyboard.macro.Macro
 import net.matasar.keyboard.macro.MacroStore
 import net.matasar.keyboard.settings.AccentColour
 import net.matasar.keyboard.settings.BoardSide
+import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.settings.GlobeTap
 import net.matasar.keyboard.settings.Settings
 import net.matasar.keyboard.settings.ThemeChoice
@@ -27,6 +28,7 @@ class BackupCodecTest {
         bulgarianLayout = BulgarianLayout.STANDARD, doubleSpacePeriod = false, portugueseSpelling = PortugueseSpelling.BRAZIL,
         globeTap = GlobeTap.NEXT, previousLanguage = "en_US",
         phoneBoardSide = BoardSide.RIGHT, wideWidthOwn = true, wideWidthScale = 0.8f, globeSide = GlobeSide.RIGHT,
+        globeKey = GlobeKey.PHONE_ONLY,
     )
     private val words = mapOf("en_US" to mapOf("kubectl" to 230, "tube" to 0))
     private val login = Macro(
@@ -68,13 +70,14 @@ class BackupCodecTest {
     @Test
     fun `a backup made before the placement settings reads today's board`() {
         val text = encode(emptyList(), passphrase = null)
-        val old = text.replace(Regex(",?\\s*\"(phoneBoardSide|wideWidthOwn|wideWidthScale|globeSide)\":\\s*(\"[A-Z]+\"|false|true|[0-9.]+)"), "")
-        assertTrue(listOf("phoneBoardSide", "wideWidthOwn", "wideWidthScale", "globeSide").none { it in old }, "the new fields were not taken out of the file")
+        val old = text.replace(Regex(",?\\s*\"(phoneBoardSide|wideWidthOwn|wideWidthScale|globeSide|globeKey)\":\\s*(\"[A-Z_]+\"|false|true|[0-9.]+)"), "")
+        assertTrue(listOf("phoneBoardSide", "wideWidthOwn", "wideWidthScale", "globeSide", "globeKey").none { it in old }, "the new fields were not taken out of the file")
         val restored = BackupCodec.open(BackupCodec.read(old), null).settings
         assertEquals(BoardSide.CENTRE, restored.phoneBoardSide)
         assertFalse(restored.wideWidthOwn)
         assertEquals(1f, restored.wideWidthScale)
         assertEquals(GlobeSide.LEFT, restored.globeSide)
+        assertEquals(GlobeKey.BOTH, restored.globeKey)
     }
 
     @Test

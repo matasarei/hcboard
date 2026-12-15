@@ -51,6 +51,7 @@ class SettingsSanitizeTest {
             suggestInPackages = setOf("com.google.android.youtube"),
             numberRow = true,
             phoneBoardSide = BoardSide.LEFT, wideWidthOwn = true, wideWidthScale = 0.85f, globeSide = GlobeSide.RIGHT,
+            globeKey = GlobeKey.PHONE_ONLY,
         )
         assertEquals(settings, json.decodeFromString(Settings.serializer(), json.encodeToString(Settings.serializer(), settings)))
         assertEquals(Settings(haptics = false), json.decodeFromString(Settings.serializer(), """{"haptics":false,"fromTheFuture":1}"""))
