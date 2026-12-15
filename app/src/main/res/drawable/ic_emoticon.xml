@@ -4,10 +4,10 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Colon ":" -->
+    <!-- Colon ":" (arc starts at top of circle, so M5,7 / M5,14 puts centers at y=8.5 and y=15.5) -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M5,8.5 A1.5,1.5 0 1,1 4.99,8.5 Z M5,15.5 A1.5,1.5 0 1,1 4.99,15.5 Z" />
+        android:pathData="M5,7 A1.5,1.5 0 1,1 4.99,7 Z M5,14 A1.5,1.5 0 1,1 4.99,14 Z" />
     <!-- Dash "-" -->
     <path
         android:fillColor="#00000000"
