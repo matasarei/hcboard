@@ -8,9 +8,9 @@ data class EmoticonCategory(
 )
 
 /**
- * Curated plain-text smiles: classic Western emoticons and popular Japanese kaomoji. Every
- * character is standard ASCII or universally available Unicode on Android (API 26+), so no
- * whole-string `Paint.hasGlyph` filtering is used (it returns false for multi-glyph strings).
+ * Curated plain-text smiles: classic Western emoticons and popular Japanese kaomoji. Whole-string
+ * `Paint.hasGlyph` filtering is intentionally not applied because it returns false for any
+ * multi-glyph string.
  */
 object Emoticons {
 
