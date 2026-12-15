@@ -230,8 +230,8 @@ class Prefs(private val context: Context) {
                 ToolbarLayout.DEFAULT
             } else {
                 ToolbarLayout(
-                    left = p[TOOLBAR_LEFT]?.let(ToolbarLayout::decodeSide) ?: ToolbarLayout.DEFAULT_LEFT,
-                    right = p[TOOLBAR_RIGHT]?.let(ToolbarLayout::decodeSide) ?: ToolbarLayout.DEFAULT_RIGHT,
+                    left = p[TOOLBAR_LEFT]?.let(ToolbarLayout::decodeSide) ?: emptyList(),
+                    right = p[TOOLBAR_RIGHT]?.let(ToolbarLayout::decodeSide) ?: emptyList(),
                 ).sanitized()
             },
             voiceKeyboard = p[VOICE_KEYBOARD],
