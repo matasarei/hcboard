@@ -187,7 +187,7 @@ object Emojis {
     /** Returns only categories and emojis that [canRender] confirms the system font supports. */
     fun available(canRender: (String) -> Boolean): List<EmojiCategory> =
         categories.mapNotNull { category ->
-            val supported = category.emojis.filter(canRender)
+            val supported = category.emojis.distinct().filter(canRender)
             if (supported.isEmpty()) null else category.copy(emojis = supported)
         }
 }
