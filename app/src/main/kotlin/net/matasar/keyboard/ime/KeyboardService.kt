@@ -83,6 +83,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.matasar.keyboard.macro.MacroStore
 import net.matasar.keyboard.macro.MacrosActivity
+import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.settings.Prefs
 import net.matasar.keyboard.settings.Settings
 import net.matasar.keyboard.settings.SettingsActivity
@@ -279,7 +280,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
                 autoBottomPadding = settings.bottomPaddingAuto
                 manualBottomPaddingDp = settings.bottomPaddingDp
                 controller.enabledLanguages = settings.enabledLanguages
-                controller.globeKey = settings.globeKey
+                controller.globeKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) settings.globeKey else GlobeKey.BOTH
                 controller.globeTap = settings.globeTap
                 // The persisted choice is authoritative: follow it when it changes under us, and
                 // fall back to the first enabled language when the current one was switched off.

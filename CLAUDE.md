@@ -174,7 +174,8 @@ emulator profile is `medium_phone`; boot it headless with
   in `Languages.assetFor`. It was `pt_BR` before; `Languages.migrateTag` carries stored settings,
   custom words and backups over. The globe key exists only with two or more languages enabled
   (`Settings.globeKey`: `BOTH` by default, `PHONE_ONLY` to give the 60% board back its Meta key, or
-  `OFF` to rely on Android's own switcher; the space bar still names the active language whenever
+  `OFF` to rely on Android's own switcher; gated to API 34+ where `pushEnabledSubtypes` populates
+  Android's switcher; the space bar still names the active language whenever
   two or more are enabled); a
   first tap goes back to `Settings.previousLanguage` (`GlobeTap.LAST_USED`, the default, as on an
   iPhone; `setCurrentLanguage` stores the language it replaces) and taps in a row after it go on

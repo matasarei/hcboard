@@ -2,6 +2,7 @@ package net.matasar.keyboard.settings
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -111,15 +112,19 @@ private fun LanguagesScreen(settings: Settings, prefs: Prefs) {
         Text(stringResource(R.string.settings_languages_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // All globe choices always show, greyed out until they mean something: one appearing
         // above the list as a language is switched on would move the row under the finger.
+        // Below Android 14, Android's switcher only lists English for this keyboard (SystemSubtypes),
+        // so hiding the built-in globe would leave no way to switch languages from the keyboard.
+        val canHideGlobe = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        val effectiveGlobeKey = if (canHideGlobe) settings.globeKey else GlobeKey.BOTH
         Section(stringResource(R.string.languages_globe_key))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlobeKey.entries.forEach { mode ->
                 FilterChip(
-                    selected = settings.globeKey == mode,
+                    selected = effectiveGlobeKey == mode,
                     onClick = { scope.launch { prefs.setGlobeKey(mode) } },
                     label = { Text(mode.label()) },
-                    // The globe exists from two languages on.
-                    enabled = settings.enabledLanguages.size > 1,
+                    // The globe exists from two languages on, and hiding it needs Android 14+'s switcher.
+                    enabled = settings.enabledLanguages.size > 1 && canHideGlobe,
                 )
             }
         }
@@ -132,7 +137,7 @@ private fun LanguagesScreen(settings: Settings, prefs: Prefs) {
                     onClick = { scope.launch { prefs.setGlobeSide(side) } },
                     label = { Text(side.label()) },
                     // The globe exists from two languages on, and only the phone board moves it.
-                    enabled = settings.enabledLanguages.size > 1 && settings.globeKey.onPhone,
+                    enabled = settings.enabledLanguages.size > 1 && effectiveGlobeKey.onPhone,
                 )
             }
         }
@@ -145,7 +150,7 @@ private fun LanguagesScreen(settings: Settings, prefs: Prefs) {
                     onClick = { scope.launch { prefs.setGlobeTap(tap) } },
                     label = { Text(tap.label()) },
                     // With two languages both ways toggle between them; the choice matters from three.
-                    enabled = settings.enabledLanguages.size > 2 && settings.globeKey != GlobeKey.OFF,
+                    enabled = settings.enabledLanguages.size > 2 && effectiveGlobeKey != GlobeKey.OFF,
                 )
             }
         }

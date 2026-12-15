@@ -94,8 +94,9 @@ from the password manager you already use, and the keyboard never shows or keeps
   in a row go on through all of them, as on an iPhone, or every tap goes on to the next one, as on
   Gboard (chosen on the Languages screen). Holding it opens the list, and the
   space bar names the one you are typing in; Android's keyboard list and its switcher show the
-  same languages, so you can also hide the built-in globe on the wide keyboard (giving back its
-  Meta key) or on both boards under Show globe key. Bulgarian comes on two boards, phonetic (я в е р т) or the
+  same languages. On Android 14 and later, Languages → Show globe key can also hide the built-in
+  globe on the wide keyboard (Phone only, giving back its Meta key) or on both boards (Off).
+  Bulgarian comes on two boards, phonetic (я в е р т) or the
   standard БДС one the iPhone uses (у е и ш щ), picked under Bulgarian in Settings. Portuguese
   spells as in Portugal or in Brazil, picked under Portuguese. For Russian speakers in Bulgaria
   who prefer typing on the Russian ЙЦУКЕН layout, an optional setting enables combined Bulgarian
