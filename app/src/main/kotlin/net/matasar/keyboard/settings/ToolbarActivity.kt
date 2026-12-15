@@ -279,7 +279,7 @@ private fun ToolbarButtonCard(
             }
             if (canRemove) {
                 IconButton(onClick = onRemove) {
-                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.macros_remove), modifier = Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.toolbar_remove), modifier = Modifier.size(20.dp))
                 }
             }
         }
