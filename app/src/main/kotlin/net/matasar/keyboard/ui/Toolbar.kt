@@ -167,6 +167,7 @@ fun toolbarButtonIcon(id: ToolbarButtonId): Int = when (id) {
     ToolbarButtonId.PASTE -> R.drawable.ic_clipboard
     ToolbarButtonId.HIDE -> R.drawable.ic_keyboard_hide
     ToolbarButtonId.EMOJI -> R.drawable.ic_emoji
+    ToolbarButtonId.EMOTICONS -> R.drawable.ic_emoticon
 }
 
 @Composable
@@ -208,6 +209,7 @@ private fun ToolbarItem(
         ) {
             actions.toggleEmojiBalloon()
         }
+        ToolbarButtonId.EMOTICONS -> ToolbarButton(R.drawable.ic_emoticon, "Text smiles", haptics = haptics) {}
     }
 }
 

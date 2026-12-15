@@ -296,5 +296,6 @@ private fun ToolbarButtonId.label(): String = stringResource(
         ToolbarButtonId.PASTE -> R.string.toolbar_button_paste
         ToolbarButtonId.HIDE -> R.string.toolbar_button_hide
         ToolbarButtonId.EMOJI -> R.string.toolbar_button_emoji
+        ToolbarButtonId.EMOTICONS -> R.string.toolbar_button_emoticons
     },
 )

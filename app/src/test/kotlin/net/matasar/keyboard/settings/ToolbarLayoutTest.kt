@@ -21,8 +21,9 @@ class ToolbarLayoutTest {
             listOf(ToolbarButtonId.VOICE, ToolbarButtonId.PASTE, ToolbarButtonId.HIDE),
             ToolbarLayout.DEFAULT.right,
         )
-        assertEquals(listOf(ToolbarButtonId.EMOJI), ToolbarLayout.DEFAULT.available())
+        assertEquals(listOf(ToolbarButtonId.EMOJI, ToolbarButtonId.EMOTICONS), ToolbarLayout.DEFAULT.available())
         assertFalse(ToolbarButtonId.EMOJI in ToolbarLayout.DEFAULT)
+        assertFalse(ToolbarButtonId.EMOTICONS in ToolbarLayout.DEFAULT)
     }
 
     @Test
@@ -94,7 +95,7 @@ class ToolbarLayoutTest {
 
         assertTrue(layout.canRemove(ToolbarButtonId.MACROS))
         layout = layout.remove(ToolbarButtonId.MACROS)
-        assertEquals(listOf(ToolbarButtonId.MACROS, ToolbarButtonId.EMOJI), layout.available())
+        assertEquals(listOf(ToolbarButtonId.MACROS, ToolbarButtonId.EMOJI, ToolbarButtonId.EMOTICONS), layout.available())
         assertFalse(layout.canAdd(ToolbarSide.LEFT, ToolbarButtonId.SETTINGS))
 
         layout = layout.add(ToolbarSide.RIGHT, ToolbarButtonId.MACROS)

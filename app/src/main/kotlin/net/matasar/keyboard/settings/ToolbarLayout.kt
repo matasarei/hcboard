@@ -18,6 +18,7 @@ enum class ToolbarButtonId {
     PASTE,
     HIDE,
     EMOJI,
+    EMOTICONS,
 }
 
 /** Which end of the top toolbar a group of buttons belongs to. */
