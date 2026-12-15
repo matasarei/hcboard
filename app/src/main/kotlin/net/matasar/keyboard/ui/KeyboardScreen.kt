@@ -223,7 +223,7 @@ fun KeyboardScreen(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .padding(top = PopupMetrics.overhang + Dimens.toolbarHeight),
+                    .padding(top = PopupMetrics.overhang + Dimens.toolbarHeight, bottom = bottomInset),
             ) {
                 EmojiBalloon(
                     anchorCenterX = emojiAnchor?.center?.x,
