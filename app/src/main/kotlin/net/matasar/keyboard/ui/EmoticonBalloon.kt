@@ -126,7 +126,7 @@ fun EmoticonBalloon(
                     ) {
                         Text(
                             text = item,
-                            color = colors.onPopup,
+                            color = colors.onFunctionKey,
                             fontSize = 14.sp,
                             maxLines = 1,
                             softWrap = false,
