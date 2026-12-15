@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -89,27 +90,20 @@ internal fun placeEmojiBalloon(
 }
 
 /**
- * Floating, scrollable emoji balloon anchored below the toolbar's emoji button. Drawn inside the
- * IME's own touchable area (never a Compose Popup window) over a transparent dismiss scrim.
+ * Shared floating balloon shell anchored below a toolbar button: transparent click-to-dismiss
+ * scrim, upward caret pointing at [anchorCenterX], [SideRoom] horizontal clamping, and tap
+ * absorption without an extra TalkBack node.
  */
 @Composable
-fun EmojiBalloon(
+internal fun AnchoredBalloon(
     anchorCenterX: Float?,
-    haptics: Boolean,
-    sidePadding: SideRoom = SideRoom(0.dp, 0.dp),
-    onPick: (String) -> Unit,
+    sidePadding: SideRoom,
     onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalKeyboardColors.current
     val density = LocalDensity.current
-    val view = LocalView.current
-    val categories = systemEmojis
-    var selectedTab by remember { mutableIntStateOf(0) }
-    val gridState = rememberLazyGridState()
-    LaunchedEffect(selectedTab) { gridState.scrollToItem(0) }
-
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        // Transparent scrim covering the keys so tapping outside the balloon closes it.
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -148,7 +142,6 @@ fun EmojiBalloon(
                 .offset { IntOffset(placement.leftPx.roundToInt(), 0) }
                 .width(balloonWidth),
         ) {
-            // Small upward caret pointing at the emoji button on the toolbar.
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -174,69 +167,92 @@ fun EmojiBalloon(
                     .background(colors.popup)
                     // Consume taps inside the balloon without adding a TalkBack clickable node.
                     .pointerInput(Unit) { detectTapGestures {} },
+                content = content,
+            )
+        }
+    }
+}
+
+/**
+ * Floating, scrollable emoji balloon anchored below the toolbar's emoji button. Drawn inside the
+ * IME's own touchable area (never a Compose Popup window) over a transparent dismiss scrim.
+ */
+@Composable
+fun EmojiBalloon(
+    anchorCenterX: Float?,
+    haptics: Boolean,
+    sidePadding: SideRoom = SideRoom(0.dp, 0.dp),
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = LocalKeyboardColors.current
+    val view = LocalView.current
+    val categories = systemEmojis
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val gridState = rememberLazyGridState()
+    LaunchedEffect(selectedTab) { gridState.scrollToItem(0) }
+
+    AnchoredBalloon(anchorCenterX = anchorCenterX, sidePadding = sidePadding, onDismiss = onDismiss) {
+        if (categories.isNotEmpty()) {
+            val activeIndex = selectedTab.coerceIn(0, categories.lastIndex)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                if (categories.isNotEmpty()) {
-                    val activeIndex = selectedTab.coerceIn(0, categories.lastIndex)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 6.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        categories.forEachIndexed { index, category ->
-                            val isSelected = index == activeIndex
-                            val categoryLabel = emojiCategoryLabel(category.id)
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) colors.chip else colors.popup)
-                                    .clickable {
-                                        if (haptics) view.keyDownTick()
-                                        selectedTab = index
-                                    }
-                                    .semantics {
-                                        role = Role.Tab
-                                        selected = isSelected
-                                        contentDescription = categoryLabel
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(category.icon, fontSize = 18.sp)
-                            }
-                        }
-                    }
+                categories.forEachIndexed { index, category ->
+                    val isSelected = index == activeIndex
+                    val categoryLabel = emojiCategoryLabel(category.id)
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(colors.subtle.copy(alpha = 0.2f)),
-                    )
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(40.dp),
-                        state = gridState,
-                        contentPadding = PaddingValues(6.dp),
-                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                    ) {
-                        items(categories[activeIndex].emojis, key = { it }) { emoji ->
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        if (haptics) view.keyDownTick()
-                                        onPick(emoji)
-                                    }
-                                    .semantics {
-                                        role = Role.Button
-                                        contentDescription = emoji
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(emoji, fontSize = 22.sp)
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isSelected) colors.chip else colors.popup)
+                            .clickable {
+                                if (haptics) view.keyDownTick()
+                                selectedTab = index
                             }
-                        }
+                            .semantics {
+                                role = Role.Tab
+                                selected = isSelected
+                                contentDescription = categoryLabel
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(category.icon, fontSize = 18.sp)
+                    }
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(colors.subtle.copy(alpha = 0.2f)),
+            )
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(40.dp),
+                state = gridState,
+                contentPadding = PaddingValues(6.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            ) {
+                items(categories[activeIndex].emojis, key = { it }) { emoji ->
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                if (haptics) view.keyDownTick()
+                                onPick(emoji)
+                            }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = emoji
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(emoji, fontSize = 22.sp)
                     }
                 }
             }

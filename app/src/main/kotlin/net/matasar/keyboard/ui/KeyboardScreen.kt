@@ -98,6 +98,7 @@ fun KeyboardScreen(
     val colors = LocalKeyboardColors.current
     val popups = remember { PopupState() }
     var emojiAnchor by remember { mutableStateOf<Rect?>(null) }
+    var emoticonAnchor by remember { mutableStateOf<Rect?>(null) }
     val trailColor = colors.armedRing
     BoxWithConstraints(
         modifier = Modifier
@@ -133,12 +134,14 @@ fun KeyboardScreen(
                     macroSheetOpen = controller.macroSheetOpen,
                     settingsSheetOpen = controller.settingsSheetOpen,
                     emojiBalloonOpen = controller.emojiBalloonOpen,
+                    emoticonBalloonOpen = controller.emoticonBalloonOpen,
                     haptics = feel.haptics,
                     voice = controller.showVoiceKey,
                     collapsible = controller.toolbarFolds(wide),
                     expanded = controller.toolbarExpanded,
                     onExpand = controller::expandToolbar,
                     onEmojiAnchor = { emojiAnchor = it },
+                    onEmoticonAnchor = { emoticonAnchor = it },
                     // The password manager's chips win the toolbar; word candidates take it next, and
                     // the offer to add a kept word stands in the middle once they are gone.
                     center = when {
@@ -231,6 +234,21 @@ fun KeyboardScreen(
                     sidePadding = room,
                     onPick = controller::commitEmoji,
                     onDismiss = { controller.emojiBalloonOpen = false },
+                )
+            }
+        }
+        if (controller.emoticonBalloonOpen) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .padding(top = PopupMetrics.overhang + Dimens.toolbarHeight, bottom = bottomInset),
+            ) {
+                EmoticonBalloon(
+                    anchorCenterX = emoticonAnchor?.center?.x,
+                    haptics = feel.haptics,
+                    sidePadding = room,
+                    onPick = controller::commitEmoticon,
+                    onDismiss = { controller.emoticonBalloonOpen = false },
                 )
             }
         }

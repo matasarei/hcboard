@@ -102,6 +102,8 @@ fun Toolbar(
     onExpand: () -> Unit = {},
     /** Reports the emoji button's root bounds so the emoji balloon anchors right below it. */
     onEmojiAnchor: (Rect) -> Unit = {},
+    /** Reports the text smiles button's root bounds so the emoticon balloon anchors right below it. */
+    onEmoticonAnchor: (Rect) -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -127,7 +129,7 @@ fun Toolbar(
             } else if (visibleLeft.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     visibleLeft.forEach { id ->
-                        ToolbarItem(id, actions, sheetOpen, macroSheetOpen, settingsSheetOpen, emojiBalloonOpen, emoticonBalloonOpen, haptics, onEmojiAnchor)
+                        ToolbarItem(id, actions, sheetOpen, macroSheetOpen, settingsSheetOpen, emojiBalloonOpen, emoticonBalloonOpen, haptics, onEmojiAnchor, onEmoticonAnchor)
                     }
                 }
             }
@@ -142,7 +144,7 @@ fun Toolbar(
             } else if (visibleRight.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     visibleRight.forEach { id ->
-                        ToolbarItem(id, actions, sheetOpen, macroSheetOpen, settingsSheetOpen, emojiBalloonOpen, emoticonBalloonOpen, haptics, onEmojiAnchor)
+                        ToolbarItem(id, actions, sheetOpen, macroSheetOpen, settingsSheetOpen, emojiBalloonOpen, emoticonBalloonOpen, haptics, onEmojiAnchor, onEmoticonAnchor)
                     }
                 }
             }
@@ -185,6 +187,7 @@ private fun ToolbarItem(
     emoticonBalloonOpen: Boolean,
     haptics: Boolean,
     onEmojiAnchor: (Rect) -> Unit,
+    onEmoticonAnchor: (Rect) -> Unit,
 ) {
     when (id) {
         ToolbarButtonId.SETTINGS -> ToolbarButton(R.drawable.ic_settings, "Settings", active = settingsSheetOpen, haptics = haptics) {
@@ -214,7 +217,13 @@ private fun ToolbarItem(
         ) {
             actions.toggleEmojiBalloon()
         }
-        ToolbarButtonId.EMOTICONS -> ToolbarButton(R.drawable.ic_emoticon, "Text smiles", active = emoticonBalloonOpen, haptics = haptics) {
+        ToolbarButtonId.EMOTICONS -> ToolbarButton(
+            R.drawable.ic_emoticon,
+            "Text smiles",
+            active = emoticonBalloonOpen,
+            haptics = haptics,
+            modifier = Modifier.onGloballyPositioned { onEmoticonAnchor(it.boundsInRoot()) },
+        ) {
             actions.toggleEmoticonBalloon()
         }
     }
