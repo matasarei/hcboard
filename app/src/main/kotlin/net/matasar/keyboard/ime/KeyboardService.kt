@@ -279,6 +279,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
                 autoBottomPadding = settings.bottomPaddingAuto
                 manualBottomPaddingDp = settings.bottomPaddingDp
                 controller.enabledLanguages = settings.enabledLanguages
+                controller.globeKey = settings.globeKey
                 controller.globeTap = settings.globeTap
                 // The persisted choice is authoritative: follow it when it changes under us, and
                 // fall back to the first enabled language when the current one was switched off.

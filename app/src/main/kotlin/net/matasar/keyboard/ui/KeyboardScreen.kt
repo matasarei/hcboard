@@ -369,7 +369,7 @@ private fun LayerGrid(
                     customActions = if (exploring) keyCustomActions(key, controller) else emptyList(),
                     obscured = obscured,
                     editorAction = controller.editorActionId,
-                    globeTarget = if (key.action == KeyAction.SwitchLanguage && controller.withGlobe) controller.globeTarget().nativeName else null,
+                    globeTarget = if (key.action == KeyAction.SwitchLanguage && controller.hasMultipleLanguages) controller.globeTarget().nativeName else null,
                 )
             }
             if (split == null) {
@@ -534,7 +534,7 @@ internal fun keyCustomActions(key: Key, controller: KeyboardController): List<Cu
     val leftWord = stringResource(R.string.a11y_action_cursor_left_word)
     val rightWord = stringResource(R.string.a11y_action_cursor_right_word)
     val language = stringResource(R.string.a11y_action_choose_language)
-    return keyActions(key, controller.accentsFor(key), controller.withGlobe).map { action ->
+    return keyActions(key, controller.accentsFor(key), controller.hasMultipleLanguages).map { action ->
         when (action) {
             is KeyAccessibilityAction.Accent ->
                 CustomAccessibilityAction(action.text) { controller.commitAccent(action.text); true }

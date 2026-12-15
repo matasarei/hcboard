@@ -8,6 +8,7 @@ import net.matasar.keyboard.input.InputDispatcher
 import net.matasar.keyboard.input.LatchState
 import net.matasar.keyboard.layout.Key
 import net.matasar.keyboard.layout.GlobeSide
+import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.layout.KeyAction
 import net.matasar.keyboard.layout.Languages
 import net.matasar.keyboard.layout.LayerId
@@ -256,6 +257,33 @@ class KeyboardControllerTest {
         assertEquals(listOf("?123", ",", "English", ".", "globe", "enter"), bottom())
         controller.globeSide = GlobeSide.LEFT
         assertEquals(listOf("?123", "globe", ",", "English", ".", "enter"), bottom())
+    }
+
+    @Test
+    fun `globe key visibility hides the globe on wide or both boards, restores Meta on wide, and keeps space label`() {
+        controller.enabledLanguages = setOf(Languages.english.tag, Languages.ukrainian.tag)
+        fun phoneBottom() = controller.phoneLayout.layer(LayerId.LETTERS).rows.last().keys
+        fun wideBottom() = controller.wideLayout.layer(LayerId.LETTERS).rows.last().keys
+
+        // Default (BOTH): globe on both boards, Alt carries Meta on Fn.
+        assertEquals(listOf("?123", "globe", ",", "English", ".", "enter"), phoneBottom().map { it.label })
+        assertEquals(listOf("Fn", "globe", ",", "English", ".", "Alt", "Ctrl"), wideBottom().map { it.label })
+        assertEquals(KeyAction.Modifier(ModifierKey.META), wideBottom().first { it.label == "Alt" }.fnAction)
+
+        // PHONE_ONLY: globe stays on phone, 60% swaps it for Meta and drops Fn+Alt Meta; space keeps language name.
+        controller.globeKey = GlobeKey.PHONE_ONLY
+        assertEquals(listOf("?123", "globe", ",", "English", ".", "enter"), phoneBottom().map { it.label })
+        assertEquals(listOf("Fn", "Meta", ",", "English", ".", "Alt", "Ctrl"), wideBottom().map { it.label })
+        assertEquals(null, wideBottom().first { it.label == "Alt" }.fnAction)
+        assertEquals("English", controller.displayLabel(wideBottom().first { it.action == KeyAction.Space }))
+
+        // OFF: globe hidden on both boards, Meta on 60%, space still displays the active language name.
+        controller.globeKey = GlobeKey.OFF
+        assertEquals(listOf("?123", ",", "English", ".", "enter"), phoneBottom().map { it.label })
+        assertEquals(listOf("Fn", "Meta", ",", "English", ".", "Alt", "Ctrl"), wideBottom().map { it.label })
+        assertEquals("English", controller.displayLabel(phoneBottom().first { it.action == KeyAction.Space }))
+        assertEquals("English", controller.displayLabel(wideBottom().first { it.action == KeyAction.Space }))
+        assertFalse(controller.withGlobe)
     }
 }
 

@@ -52,6 +52,7 @@ import net.matasar.keyboard.nlp.Apostrophes
 import net.matasar.keyboard.nlp.Candidates
 import net.matasar.keyboard.nlp.CustomWord
 import net.matasar.keyboard.nlp.WordCandidates
+import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.settings.GlobeTap
 
 /** The two things a key can ask of the service rather than the editor. */
@@ -114,8 +115,20 @@ class KeyboardController(
     /** Whether the language picker sheet is open. */
     var languageSheetOpen: Boolean by mutableStateOf(false)
 
-    /** The globe key exists only when there is something to switch to. */
-    val withGlobe: Boolean get() = enabledLanguages.size > 1
+    /** Setting: which boards show the built-in globe key when two or more languages are on. */
+    var globeKey: GlobeKey by mutableStateOf(GlobeKey.BOTH)
+
+    /** Whether there is more than one language to tell apart or switch between. */
+    val hasMultipleLanguages: Boolean get() = enabledLanguages.size > 1
+
+    /** Whether the phone board shows the built-in globe key. */
+    val phoneWithGlobe: Boolean get() = hasMultipleLanguages && globeKey.onPhone
+
+    /** Whether the 60% board shows the built-in globe key; otherwise Meta takes its slot. */
+    val wideWithGlobe: Boolean get() = hasMultipleLanguages && globeKey.onWide
+
+    /** Whether at least one board shows the built-in globe key. */
+    val withGlobe: Boolean get() = hasMultipleLanguages && globeKey != GlobeKey.OFF
 
     /** Setting: which side of the phone's bottom row the globe sits on. */
     var globeSide: GlobeSide by mutableStateOf(GlobeSide.LEFT)
@@ -137,13 +150,13 @@ class KeyboardController(
 
     /** The phone layout for the current language, built once per language, layout, globe and its side, number row and field marks. */
     val phoneLayout: KeyboardLayout
-        get() = PhoneLayoutKey(keysLanguage, withGlobe, numberRowShown, fieldMarks, globeSide).let { key ->
+        get() = PhoneLayoutKey(keysLanguage, phoneWithGlobe, numberRowShown, fieldMarks, globeSide).let { key ->
             layoutCache.getOrPut(key) { phoneLayout(key.language, key.withGlobe, key.numberRow, key.marks, key.globeSide) }
         }
 
     /** The 60% board for the current language, built the same way. */
     val wideLayout: KeyboardLayout
-        get() = keysLanguage.let { keys -> wideLayoutCache.getOrPut(keys to withGlobe) { wideLayout(keys, withGlobe) } }
+        get() = keysLanguage.let { keys -> wideLayoutCache.getOrPut(keys to wideWithGlobe) { wideLayout(keys, wideWithGlobe) } }
 
     /** The enabled languages in cycling order. */
     val enabledLanguageList: List<Language>
@@ -610,7 +623,7 @@ class KeyboardController(
     private fun labelFor(key: Key, shift: Boolean, fn: Boolean): String {
         // With English alone there is nothing to tell apart, so space stays blank. The key keeps
         // its label, which is its id and what TalkBack reads.
-        if (key.action == KeyAction.Space && !withGlobe) return ""
+        if (key.action == KeyAction.Space && !hasMultipleLanguages) return ""
         if (modifiers.anyMetaActive && key.action is KeyAction.Letter && key.slot != null) return key.slot.uppercase()
         fnLabel(key, shift, fn)?.let { return it }
         return when (val action = key.action) {
@@ -943,7 +956,7 @@ class KeyboardController(
             KeyAction.HideKeyboard -> systemActions?.hideKeyboard()
             // With one language enabled the globe is absent; a switch action then goes to the system switcher.
             KeyAction.SwitchLanguage -> {
-                if (withGlobe) nextLanguage() else systemActions?.switchToNextInputMethod()
+                if (hasMultipleLanguages) nextLanguage() else systemActions?.switchToNextInputMethod()
                 afterKey()
             }
         }
@@ -1152,7 +1165,7 @@ class KeyboardController(
 
     fun onKeyLongPress(key: Key) {
         when (val action = key.action) {
-            KeyAction.SwitchLanguage -> languageSheetOpen = withGlobe
+            KeyAction.SwitchLanguage -> languageSheetOpen = hasMultipleLanguages
             KeyAction.Shift -> {
                 shift = shift.longPress()
                 autoCancelledAtMs = null
