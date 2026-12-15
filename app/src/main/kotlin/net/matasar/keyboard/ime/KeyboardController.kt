@@ -490,6 +490,7 @@ class KeyboardController(
     fun onKeyboardHidden() {
         toolbarExpanded = false
         emojiBalloonOpen = false
+        emoticonBalloonOpen = false
         returnOnSpace = false
         wordToAdd = null
         dispatcher.fieldLeft(fieldPackage)
@@ -543,6 +544,9 @@ class KeyboardController(
 
     /** Whether the emoji balloon anchored to the toolbar's emoji button is open. */
     var emojiBalloonOpen: Boolean by mutableStateOf(false)
+
+    /** Whether the plain-text smiles balloon anchored to the toolbar's text smiles button is open. */
+    var emoticonBalloonOpen: Boolean by mutableStateOf(false)
 
     /** The id of the macro playing now, for the sheet's Stop; null when none is. */
     var runningMacro: String? by mutableStateOf(null)
@@ -682,6 +686,7 @@ class KeyboardController(
         macroSheetOpen = false
         settingsSheetOpen = false
         emojiBalloonOpen = false
+        emoticonBalloonOpen = false
         languageSheetOpen = false
         clearCandidates()
         declined.clear()
@@ -710,6 +715,7 @@ class KeyboardController(
         macroSheetOpen = false
         settingsSheetOpen = false
         emojiBalloonOpen = false
+        emoticonBalloonOpen = false
         // No field at all: TYPE_NULL, which no override reaches, so a stored answer landing late
         // cannot turn the strip back on after the field has gone.
         fieldInputType = InputType.TYPE_NULL
@@ -746,11 +752,18 @@ class KeyboardController(
         emojiBalloonOpen = open
     }
 
+    fun toggleEmoticonBalloon() {
+        val open = !emoticonBalloonOpen
+        closeToolbarSheets()
+        emoticonBalloonOpen = open
+    }
+
     private fun closeToolbarSheets() {
         managerSheetOpen = false
         macroSheetOpen = false
         settingsSheetOpen = false
         emojiBalloonOpen = false
+        emoticonBalloonOpen = false
     }
 
     /**
@@ -1533,15 +1546,21 @@ class KeyboardController(
     }
 
     /** Inserts an emoji picked from the balloon and closes the balloon immediately. */
-    fun commitEmoji(emoji: String) {
+    fun commitEmoji(emoji: String) = commitBalloonText(emoji)
+
+    /** Inserts a plain-text smile or kaomoji picked from the balloon and closes it immediately. */
+    fun commitEmoticon(emoticon: String) = commitBalloonText(emoticon)
+
+    private fun commitBalloonText(text: String) {
         val owed = phantomEnd?.takeIf { !modifiers.anyActive && dispatcher.textEndsWith(it) }
         phantomEnd = null
         lastSpaceAt = null
         lastAutocorrect = null
         clearCandidates()
-        dispatcher.commitText(if (owed != null) " $emoji" else emoji)
+        dispatcher.commitText(if (owed != null) " $text" else text)
         afterKey()
         emojiBalloonOpen = false
+        emoticonBalloonOpen = false
     }
 
     /**

@@ -134,4 +134,32 @@ class SettingsSheetTest {
         c.onFinishInput()
         assertFalse(c.emojiBalloonOpen)
     }
+
+    @Test
+    fun `emoticon balloon toggles, closes emoji balloon, commits text and closes on pick or hide`() {
+        val port = FakeEditorPort()
+        val c = KeyboardController(InputDispatcher(port), clock = { 1000L }).apply {
+            onStartInput(field())
+        }
+        c.toggleEmojiBalloon()
+        c.toggleEmoticonBalloon()
+        assertTrue(c.emoticonBalloonOpen)
+        assertFalse(c.emojiBalloonOpen)
+
+        c.toggleEmoticonBalloon()
+        assertFalse(c.emoticonBalloonOpen)
+
+        c.toggleEmoticonBalloon()
+        c.commitEmoticon("""¯\_(ツ)_/¯""")
+        assertEquals("""¯\_(ツ)_/¯""", port.before)
+        assertFalse(c.emoticonBalloonOpen)
+
+        c.toggleEmoticonBalloon()
+        c.onKeyboardHidden()
+        assertFalse(c.emoticonBalloonOpen)
+
+        c.toggleEmoticonBalloon()
+        c.onFinishInput()
+        assertFalse(c.emoticonBalloonOpen)
+    }
 }

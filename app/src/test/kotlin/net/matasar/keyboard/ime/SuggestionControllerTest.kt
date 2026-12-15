@@ -123,6 +123,16 @@ class SuggestionControllerTest {
     }
 
     @Test
+    fun `picking an emoticon after a picked word types the owed phantom space first`() {
+        textField()
+        type("chek")
+        controller.pickCandidate("check")
+        assertEquals("check", port.before)
+        controller.commitEmoticon(":-)")
+        assertEquals("check :-)", port.before)
+    }
+
+    @Test
     fun `the correction and the separator after it reach the app as one batch, and so does the undo`() {
         textField()
         type("chek")

@@ -25,5 +25,9 @@ class ToolbarFoldTest {
         val rightWithEmoji = listOf(ToolbarButtonId.PASTE, ToolbarButtonId.HIDE, ToolbarButtonId.EMOJI)
         assertTrue(rightWithEmoji.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false, emojiBalloonOpen = true))
         assertFalse(left.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false, emojiBalloonOpen = true))
+
+        val rightWithEmoticons = listOf(ToolbarButtonId.PASTE, ToolbarButtonId.HIDE, ToolbarButtonId.EMOTICONS)
+        assertTrue(rightWithEmoticons.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false, emoticonBalloonOpen = true))
+        assertFalse(left.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false, emoticonBalloonOpen = true))
     }
 }
