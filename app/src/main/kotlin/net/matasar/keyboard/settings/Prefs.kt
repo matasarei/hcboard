@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import net.matasar.keyboard.layout.BulgarianLayout
+import net.matasar.keyboard.layout.Emoticons
 import net.matasar.keyboard.layout.GlobeSide
 import net.matasar.keyboard.layout.Languages
 import net.matasar.keyboard.layout.PortugueseSpelling
@@ -53,6 +54,8 @@ data class Settings(
     val foldToolbar: Boolean = true,
     /** Which buttons sit on the left and right sides of the top toolbar, in order. */
     val toolbar: ToolbarLayout = ToolbarLayout.DEFAULT,
+    /** Last selected tab in the plain-text smiles balloon (`classic` or `kaomoji`). */
+    val emoticonCategory: String = Emoticons.DEFAULT_CATEGORY,
     /** Legacy backup-only field: never written, read by [sanitized] to carry old `voiceInput: false` over. */
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
@@ -128,6 +131,7 @@ fun Settings.sanitized(): Settings {
         wideWidthScale = wideWidthScale.coerceIn(Settings.MIN_WIDTH_SCALE, 1f),
         bottomPaddingDp = bottomPaddingDp.coerceIn(0, Settings.MAX_BOTTOM_PADDING_DP),
         toolbar = (if (voiceInput == false && toolbar == ToolbarLayout.DEFAULT) toolbar.remove(ToolbarButtonId.VOICE) else toolbar).sanitized(),
+        emoticonCategory = emoticonCategory.takeIf { id -> Emoticons.categories.any { it.id == id } } ?: Emoticons.DEFAULT_CATEGORY,
         voiceInput = null,
         enabledLanguages = languages,
         currentLanguage = current.takeIf { it in languages } ?: languages.first(),
@@ -234,6 +238,7 @@ class Prefs(private val context: Context) {
                     right = p[TOOLBAR_RIGHT]?.let(ToolbarLayout::decodeSide) ?: emptyList(),
                 ).sanitized()
             },
+            emoticonCategory = p[EMOTICON_CATEGORY]?.takeIf { id -> Emoticons.categories.any { it.id == id } } ?: Emoticons.DEFAULT_CATEGORY,
             voiceKeyboard = p[VOICE_KEYBOARD],
             theme = p[THEME]?.let { runCatching { ThemeChoice.valueOf(it) }.getOrNull() } ?: ThemeChoice.SYSTEM,
             accent = p[ACCENT]?.let { runCatching { AccentColour.valueOf(it) }.getOrNull() } ?: AccentColour.SYSTEM,
@@ -279,6 +284,10 @@ class Prefs(private val context: Context) {
             it[TOOLBAR_RIGHT] = ToolbarLayout.encodeSide(clean.right)
         }
     }
+    suspend fun setEmoticonCategory(id: String) {
+        val valid = id.takeIf { c -> Emoticons.categories.any { it.id == c } } ?: Emoticons.DEFAULT_CATEGORY
+        context.dataStore.edit { it[EMOTICON_CATEGORY] = valid }
+    }
     suspend fun setVoiceKeyboard(imeId: String?) = context.dataStore.edit { if (imeId == null) it.remove(VOICE_KEYBOARD) else it[VOICE_KEYBOARD] = imeId }
     suspend fun setTheme(value: ThemeChoice) = context.dataStore.edit { it[THEME] = value.name }
     suspend fun setAccent(value: AccentColour) = context.dataStore.edit { it[ACCENT] = value.name }
@@ -322,6 +331,7 @@ class Prefs(private val context: Context) {
             p[FOLD_TOOLBAR] = s.foldToolbar
             p[TOOLBAR_LEFT] = ToolbarLayout.encodeSide(s.toolbar.left)
             p[TOOLBAR_RIGHT] = ToolbarLayout.encodeSide(s.toolbar.right)
+            p[EMOTICON_CATEGORY] = s.emoticonCategory
             if (s.voiceKeyboard == null) p.remove(VOICE_KEYBOARD) else p[VOICE_KEYBOARD] = s.voiceKeyboard
             p[THEME] = s.theme.name
             p[ACCENT] = s.accent.name
@@ -393,6 +403,7 @@ class Prefs(private val context: Context) {
         val FOLD_TOOLBAR = booleanPreferencesKey("fold_toolbar")
         val TOOLBAR_LEFT = stringPreferencesKey("toolbar_left")
         val TOOLBAR_RIGHT = stringPreferencesKey("toolbar_right")
+        val EMOTICON_CATEGORY = stringPreferencesKey("emoticon_category")
         val VOICE_KEYBOARD = stringPreferencesKey("voice_keyboard")
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")

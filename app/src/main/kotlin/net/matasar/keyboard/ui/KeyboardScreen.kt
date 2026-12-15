@@ -245,8 +245,10 @@ fun KeyboardScreen(
             ) {
                 EmoticonBalloon(
                     anchorCenterX = emoticonAnchor?.center?.x,
+                    selectedCategory = controller.emoticonCategory,
                     haptics = feel.haptics,
                     sidePadding = room,
+                    onSelectCategory = actions::selectEmoticonCategory,
                     onPick = controller::commitEmoticon,
                     onDismiss = { controller.emoticonBalloonOpen = false },
                 )

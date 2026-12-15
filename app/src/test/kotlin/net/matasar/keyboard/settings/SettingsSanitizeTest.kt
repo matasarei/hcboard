@@ -94,4 +94,10 @@ class SettingsSanitizeTest {
         val legacyOn = json.decodeFromString(Settings.serializer(), """{"voiceInput":true}""").sanitized()
         assertEquals(ToolbarLayout.DEFAULT, legacyOn.toolbar)
     }
+
+    @Test
+    fun `emoticon category keeps known ids and falls back to classic for unknown ones`() {
+        assertEquals("kaomoji", Settings(emoticonCategory = "kaomoji").sanitized().emoticonCategory)
+        assertEquals("classic", Settings(emoticonCategory = "unknown").sanitized().emoticonCategory)
+    }
 }

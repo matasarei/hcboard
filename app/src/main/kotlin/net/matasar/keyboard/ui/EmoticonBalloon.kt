@@ -16,10 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,21 +41,22 @@ import net.matasar.keyboard.ui.theme.LocalKeyboardColors
 @Composable
 fun EmoticonBalloon(
     anchorCenterX: Float?,
+    selectedCategory: String,
     haptics: Boolean,
     sidePadding: SideRoom = SideRoom(0.dp, 0.dp),
+    onSelectCategory: (String) -> Unit,
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = LocalKeyboardColors.current
     val view = LocalView.current
     val categories = Emoticons.categories
-    var selectedTab by remember { mutableIntStateOf(0) }
+    val activeIndex = categories.indexOfFirst { it.id == selectedCategory }.coerceAtLeast(0)
     val scrollState = rememberScrollState()
-    LaunchedEffect(selectedTab) { scrollState.scrollTo(0) }
+    LaunchedEffect(activeIndex) { scrollState.scrollTo(0) }
 
     AnchoredBalloon(anchorCenterX = anchorCenterX, sidePadding = sidePadding, onDismiss = onDismiss) {
         if (categories.isNotEmpty()) {
-            val activeIndex = selectedTab.coerceIn(0, categories.lastIndex)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -76,7 +73,7 @@ fun EmoticonBalloon(
                             .background(if (isSelected) colors.chip else colors.popup)
                             .clickable {
                                 if (haptics) view.keyDownTick()
-                                selectedTab = index
+                                onSelectCategory(category.id)
                             }
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                             .semantics {

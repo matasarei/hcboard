@@ -14,6 +14,8 @@ data class EmoticonCategory(
  */
 object Emoticons {
 
+    const val DEFAULT_CATEGORY = "classic"
+
     val categories: List<EmoticonCategory> = listOf(
         EmoticonCategory(
             id = "classic",
