@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import net.matasar.keyboard.R
 import net.matasar.keyboard.haptics.keyDownTick
 import net.matasar.keyboard.layout.EmojiCategory
 import net.matasar.keyboard.layout.Emojis
@@ -175,6 +177,7 @@ fun EmojiBalloon(
                     ) {
                         categories.forEachIndexed { index, category ->
                             val isSelected = index == activeIndex
+                            val categoryLabel = emojiCategoryLabel(category.id)
                             Box(
                                 modifier = Modifier
                                     .size(34.dp)
@@ -187,7 +190,7 @@ fun EmojiBalloon(
                                     .semantics {
                                         role = Role.Tab
                                         selected = isSelected
-                                        contentDescription = category.id
+                                        contentDescription = categoryLabel
                                     },
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -230,4 +233,18 @@ fun EmojiBalloon(
             }
         }
     }
+}
+
+@Composable
+private fun emojiCategoryLabel(id: String): String = when (id) {
+    "smileys" -> stringResource(R.string.emoji_category_smileys)
+    "people" -> stringResource(R.string.emoji_category_people)
+    "nature" -> stringResource(R.string.emoji_category_nature)
+    "food" -> stringResource(R.string.emoji_category_food)
+    "travel" -> stringResource(R.string.emoji_category_travel)
+    "activities" -> stringResource(R.string.emoji_category_activities)
+    "objects" -> stringResource(R.string.emoji_category_objects)
+    "symbols" -> stringResource(R.string.emoji_category_symbols)
+    "flags" -> stringResource(R.string.emoji_category_flags)
+    else -> id
 }
