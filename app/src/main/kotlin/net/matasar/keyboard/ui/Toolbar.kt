@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,8 +28,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -198,26 +201,30 @@ fun ToolbarPreview(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalKeyboardColors.current
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(Dimens.toolbarHeight)
-            .background(colors.toolbar)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (layout.left.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                layout.left.forEach { id ->
-                    ToolbarPreviewIcon(id, dimmed = id == ToolbarButtonId.VOICE && !voiceAvailable)
+    // The live keyboard always runs under LayoutDirection.Ltr (KeyboardService); mirror that here
+    // so "Left" and "Right" match physical edges under RTL system languages too.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(Dimens.toolbarHeight)
+                .background(colors.toolbar)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (layout.left.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    layout.left.forEach { id ->
+                        ToolbarPreviewIcon(id, dimmed = id == ToolbarButtonId.VOICE && !voiceAvailable)
+                    }
                 }
             }
-        }
-        Box(modifier = Modifier.weight(1f))
-        if (layout.right.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                layout.right.forEach { id ->
-                    ToolbarPreviewIcon(id, dimmed = id == ToolbarButtonId.VOICE && !voiceAvailable)
+            Box(modifier = Modifier.weight(1f))
+            if (layout.right.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    layout.right.forEach { id ->
+                        ToolbarPreviewIcon(id, dimmed = id == ToolbarButtonId.VOICE && !voiceAvailable)
+                    }
                 }
             }
         }
