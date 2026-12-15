@@ -70,6 +70,12 @@
             android:exported="false"
             android:label="@string/languages_title" />
 
+        <!-- Where the user picks and arranges the buttons on the top toolbar; opened from settings. -->
+        <activity
+            android:name=".settings.ToolbarActivity"
+            android:exported="false"
+            android:label="@string/toolbar_title" />
+
         <!-- The licence and notice texts the APK carries; opened from settings. -->
         <activity
             android:name=".settings.LicencesActivity"
