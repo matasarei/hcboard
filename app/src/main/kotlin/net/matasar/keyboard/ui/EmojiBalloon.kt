@@ -49,9 +49,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.matasar.keyboard.haptics.keyDownTick
+import net.matasar.keyboard.layout.EmojiCategory
 import net.matasar.keyboard.layout.Emojis
 import net.matasar.keyboard.ui.theme.LocalKeyboardColors
 import kotlin.math.roundToInt
+
+/** System-supported emoji categories, filtered once per process against the device's font. */
+private val systemEmojis: List<EmojiCategory> by lazy {
+    val paint = Paint()
+    Emojis.available(paint::hasGlyph)
+}
 
 /** Horizontal placement of the emoji balloon and its upward pointer in pixels. */
 internal data class BalloonPlacement(val leftPx: Float, val pointerXInBalloonPx: Float)
@@ -88,11 +95,7 @@ fun EmojiBalloon(
     val colors = LocalKeyboardColors.current
     val density = LocalDensity.current
     val view = LocalView.current
-    // Filter once per composition against the device's system font so unsupported glyphs never appear.
-    val categories = remember {
-        val paint = Paint()
-        Emojis.available(paint::hasGlyph)
-    }
+    val categories = systemEmojis
     var selectedTab by remember { mutableIntStateOf(0) }
     val gridState = rememberLazyGridState()
     LaunchedEffect(selectedTab) { gridState.scrollToItem(0) }
