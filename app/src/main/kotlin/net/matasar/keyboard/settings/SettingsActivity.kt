@@ -338,4 +338,3 @@ private fun SplitMode.label(): String = stringResource(
         SplitMode.ALWAYS -> R.string.settings_split_always
     },
 )
-
