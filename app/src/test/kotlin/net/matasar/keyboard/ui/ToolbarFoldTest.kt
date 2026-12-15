@@ -21,5 +21,9 @@ class ToolbarFoldTest {
         assertTrue(right.hasOpenSheet(sheetOpen = false, macroSheetOpen = true, settingsSheetOpen = false))
         assertFalse(right.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false))
         assertFalse(left.hasOpenSheet(sheetOpen = true, macroSheetOpen = true, settingsSheetOpen = true))
+
+        val rightWithEmoji = listOf(ToolbarButtonId.PASTE, ToolbarButtonId.HIDE, ToolbarButtonId.EMOJI)
+        assertTrue(rightWithEmoji.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false, emojiBalloonOpen = true))
+        assertFalse(left.hasOpenSheet(sheetOpen = false, macroSheetOpen = false, settingsSheetOpen = false, emojiBalloonOpen = true))
     }
 }

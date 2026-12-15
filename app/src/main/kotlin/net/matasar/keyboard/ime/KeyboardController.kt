@@ -489,6 +489,7 @@ class KeyboardController(
     /** The keyboard went away: the next time it shows, the strip is folded and offers nothing to add. */
     fun onKeyboardHidden() {
         toolbarExpanded = false
+        emojiBalloonOpen = false
         returnOnSpace = false
         wordToAdd = null
         dispatcher.fieldLeft(fieldPackage)
@@ -539,6 +540,9 @@ class KeyboardController(
 
     /** Whether the gear's sheet (developer mode, settings) is open. */
     var settingsSheetOpen: Boolean by mutableStateOf(false)
+
+    /** Whether the emoji balloon anchored to the toolbar's emoji button is open. */
+    var emojiBalloonOpen: Boolean by mutableStateOf(false)
 
     /** The id of the macro playing now, for the sheet's Stop; null when none is. */
     var runningMacro: String? by mutableStateOf(null)
@@ -677,6 +681,7 @@ class KeyboardController(
         managerSheetOpen = false
         macroSheetOpen = false
         settingsSheetOpen = false
+        emojiBalloonOpen = false
         languageSheetOpen = false
         clearCandidates()
         declined.clear()
@@ -704,6 +709,7 @@ class KeyboardController(
         managerSheetOpen = false
         macroSheetOpen = false
         settingsSheetOpen = false
+        emojiBalloonOpen = false
         // No field at all: TYPE_NULL, which no override reaches, so a stored answer landing late
         // cannot turn the strip back on after the field has gone.
         fieldInputType = InputType.TYPE_NULL
@@ -734,10 +740,17 @@ class KeyboardController(
         settingsSheetOpen = open
     }
 
+    fun toggleEmojiBalloon() {
+        val open = !emojiBalloonOpen
+        closeToolbarSheets()
+        emojiBalloonOpen = open
+    }
+
     private fun closeToolbarSheets() {
         managerSheetOpen = false
         macroSheetOpen = false
         settingsSheetOpen = false
+        emojiBalloonOpen = false
     }
 
     /**
@@ -1517,6 +1530,17 @@ class KeyboardController(
         lastAutocorrect = null
         refreshCandidates()
         afterKey()
+    }
+
+    /** Inserts an emoji picked from the balloon and closes the balloon immediately. */
+    fun commitEmoji(emoji: String) {
+        phantomEnd = null
+        lastSpaceAt = null
+        lastAutocorrect = null
+        clearCandidates()
+        dispatcher.commitText(emoji)
+        afterKey()
+        emojiBalloonOpen = false
     }
 
     /**

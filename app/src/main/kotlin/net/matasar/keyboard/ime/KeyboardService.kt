@@ -760,6 +760,10 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         controller.toggleSettingsSheet()
     }
 
+    override fun toggleEmojiBalloon() {
+        controller.toggleEmojiBalloon()
+    }
+
     override fun openMacros() {
         controller.macroSheetOpen = false
         runCatching { startActivity(MacrosActivity.intent(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
