@@ -47,7 +47,7 @@ from the password manager you already use, and the keyboard never shows or keeps
 
 | Word suggestions | The gear | Macros, one tap | Building a macro |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/phone-suggestions.jpg" alt="The phone board under the setup screen's try field: after Hello World the toolbar offers World, Worldwide and Worlds" width="170"> | <img src="docs/screenshots/phone-gear-sheet.jpg" alt="The sheet the toolbar's gear opens: a Developer mode switch and a way to Settings" width="170"> | <img src="docs/screenshots/phone-macro-sheet.jpg" alt="The macro sheet over a terminal: the built-in password generator and a macro that types neofetch and presses Enter" width="170"> | <img src="docs/screenshots/phone-macro-editor.jpg" alt="The macro editor with a Type text block and a Press key block for Enter, and a field to try it" width="170"> |
+| <img src="docs/screenshots/phone-suggestions.jpg" alt="The phone board under the setup screen's try field: after Hello World the toolbar offers World, Worldwide and World's" width="170"> | <img src="docs/screenshots/phone-gear-sheet.jpg" alt="The sheet the toolbar's gear opens: Developer mode, Always show toolbar buttons, Number row and Settings" width="170"> | <img src="docs/screenshots/phone-macro-sheet.jpg" alt="The macro sheet over a terminal: the built-in password generator and a macro that types neofetch and presses Enter" width="170"> | <img src="docs/screenshots/phone-macro-editor.jpg" alt="The macro editor with a Type text block and a Press key block for Enter, and a field to try it" width="170"> |
 
 - **Word suggestions:** words to pick while you type: the word as typed, its correction and
   completions.
