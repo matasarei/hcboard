@@ -100,7 +100,7 @@ fun SettingsSheet(
         SheetRow(
             icon = R.drawable.ic_tune,
             title = "Always show toolbar buttons",
-            subtitle = if (wide) PHONE_ONLY else "Never fold them behind ›",
+            subtitle = if (wide) PHONE_ONLY else "Never fold them",
             onClick = onToggleToolbarAlwaysShown,
             enabled = !wide,
         ) {

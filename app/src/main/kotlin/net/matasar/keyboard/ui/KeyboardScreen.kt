@@ -127,6 +127,7 @@ fun KeyboardScreen(
                         .absolutePadding(left = room.left, right = room.right),
                     chipText = chipText,
                     actions = actions,
+                    layout = controller.toolbar,
                     sheetOpen = controller.managerSheetOpen,
                     macroSheetOpen = controller.macroSheetOpen,
                     settingsSheetOpen = controller.settingsSheetOpen,
