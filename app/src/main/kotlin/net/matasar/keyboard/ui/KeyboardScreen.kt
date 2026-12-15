@@ -97,6 +97,7 @@ fun KeyboardScreen(
 ) {
     val colors = LocalKeyboardColors.current
     val popups = remember { PopupState() }
+    var emojiAnchor by remember { mutableStateOf<Rect?>(null) }
     val trailColor = colors.armedRing
     BoxWithConstraints(
         modifier = Modifier
@@ -131,11 +132,13 @@ fun KeyboardScreen(
                     sheetOpen = controller.managerSheetOpen,
                     macroSheetOpen = controller.macroSheetOpen,
                     settingsSheetOpen = controller.settingsSheetOpen,
+                    emojiBalloonOpen = controller.emojiBalloonOpen,
                     haptics = feel.haptics,
                     voice = controller.showVoiceKey,
                     collapsible = controller.toolbarFolds(wide),
                     expanded = controller.toolbarExpanded,
                     onExpand = controller::expandToolbar,
+                    onEmojiAnchor = { emojiAnchor = it },
                     // The password manager's chips win the toolbar; word candidates take it next, and
                     // the offer to add a kept word stands in the middle once they are gone.
                     center = when {
@@ -213,6 +216,20 @@ fun KeyboardScreen(
                     onDismiss = { controller.settingsSheetOpen = false },
                     sidePadding = room,
                     wide = wide,
+                )
+            }
+        }
+        if (controller.emojiBalloonOpen) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .padding(top = PopupMetrics.overhang + Dimens.toolbarHeight),
+            ) {
+                EmojiBalloon(
+                    anchorCenterX = emojiAnchor?.center?.x,
+                    haptics = feel.haptics,
+                    onPick = controller::commitEmoji,
+                    onDismiss = { controller.emojiBalloonOpen = false },
                 )
             }
         }
