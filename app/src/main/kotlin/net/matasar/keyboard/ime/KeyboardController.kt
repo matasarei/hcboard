@@ -1534,11 +1534,12 @@ class KeyboardController(
 
     /** Inserts an emoji picked from the balloon and closes the balloon immediately. */
     fun commitEmoji(emoji: String) {
+        val owed = phantomEnd?.takeIf { !modifiers.anyActive && dispatcher.textEndsWith(it) }
         phantomEnd = null
         lastSpaceAt = null
         lastAutocorrect = null
         clearCandidates()
-        dispatcher.commitText(emoji)
+        dispatcher.commitText(if (owed != null) " $emoji" else emoji)
         afterKey()
         emojiBalloonOpen = false
     }
