@@ -14,6 +14,8 @@ import net.matasar.keyboard.layout.LayerId
 import net.matasar.keyboard.layout.LettersLayer
 import net.matasar.keyboard.layout.ModifierKey
 import net.matasar.keyboard.settings.GlobeKey
+import net.matasar.keyboard.settings.ToolbarButtonId
+import net.matasar.keyboard.settings.ToolbarSide
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -183,12 +185,12 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun `turning voice input off hides the mic at once and turning it on brings it back`() {
+    fun `removing voice from toolbar hides the mic at once and adding it brings it back`() {
         controller.voiceAvailable = true
         controller.onStartInput(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
-        controller.voiceInputEnabled = false
+        controller.toolbar = controller.toolbar.remove(ToolbarButtonId.VOICE)
         assertFalse(controller.showVoiceKey)
-        controller.voiceInputEnabled = true
+        controller.toolbar = controller.toolbar.add(ToolbarSide.RIGHT, ToolbarButtonId.VOICE)
         assertTrue(controller.showVoiceKey)
     }
 

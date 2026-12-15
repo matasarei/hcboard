@@ -43,6 +43,8 @@ import net.matasar.keyboard.layout.wideLayout
 import net.matasar.keyboard.macro.Macro
 import net.matasar.keyboard.macro.MacroField
 import net.matasar.keyboard.macro.MacroRunner
+import net.matasar.keyboard.settings.ToolbarButtonId
+import net.matasar.keyboard.settings.ToolbarLayout
 import net.matasar.keyboard.macro.MacroTooLong
 import net.matasar.keyboard.macro.typesSecrets
 import java.security.SecureRandom
@@ -300,8 +302,8 @@ class KeyboardController(
     val glideAvailable: Boolean
         get() = glideEnabled && glideEngine != null && fieldKind == FieldKind.TEXT && !modifiers.anyActive && !trackpad
 
-    /** Setting: the mic button in the strip, for handing dictation to a voice keyboard. */
-    var voiceInputEnabled: Boolean by mutableStateOf(true)
+    /** Setting: which buttons sit on the left and right sides of the top toolbar. */
+    var toolbar: ToolbarLayout by mutableStateOf(ToolbarLayout.DEFAULT)
 
     /** Whether an enabled keyboard offers a voice mode to hand off to; the service checks per field. */
     var voiceAvailable: Boolean by mutableStateOf(false)
@@ -356,7 +358,7 @@ class KeyboardController(
 
     /** Whether the strip shows the mic now. */
     val showVoiceKey: Boolean
-        get() = voiceInputEnabled && voiceAvailable && fieldAllowsMic
+        get() = ToolbarButtonId.VOICE in toolbar && voiceAvailable && fieldAllowsMic
 
     /** The candidate engine for the current language, once the service has loaded its word list. */
     var candidateEngine: Candidates? by mutableStateOf(null)

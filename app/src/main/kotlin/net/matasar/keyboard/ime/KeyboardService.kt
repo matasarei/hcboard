@@ -267,7 +267,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
                 controller.numberRow = settings.numberRow
                 controller.bulgarianLayout = settings.bulgarianLayout
                 controller.globeSide = settings.globeSide
-                controller.voiceInputEnabled = net.matasar.keyboard.settings.ToolbarButtonId.VOICE in settings.toolbar
+                controller.toolbar = settings.toolbar
                 preferredVoiceKeyboard = settings.voiceKeyboard
                 controller.suggestionsEnabled = settings.suggestions
                 // Only the field report reads this copy, which is written before any field opens;
