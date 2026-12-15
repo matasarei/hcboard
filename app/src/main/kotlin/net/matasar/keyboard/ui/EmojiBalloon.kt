@@ -4,6 +4,7 @@ import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -159,12 +161,8 @@ fun EmojiBalloon(
                     .shadow(8.dp, shape)
                     .clip(shape)
                     .background(colors.popup)
-                    // Consume taps inside the balloon so they do not dismiss via the scrim behind it.
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
+                    // Consume taps inside the balloon without adding a TalkBack clickable node.
+                    .pointerInput(Unit) { detectTapGestures {} },
             ) {
                 if (categories.isNotEmpty()) {
                     val activeIndex = selectedTab.coerceIn(0, categories.lastIndex)
