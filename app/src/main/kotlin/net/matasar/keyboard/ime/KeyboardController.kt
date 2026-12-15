@@ -954,7 +954,7 @@ class KeyboardController(
             }
             is KeyAction.Modifier -> onModifierTap(action.modifier)
             KeyAction.HideKeyboard -> systemActions?.hideKeyboard()
-            // With one language enabled the globe is absent; a switch action then goes to the system switcher.
+            // With two or more languages enabled, a switch always cycles our own languages; with one, it goes to the system switcher.
             KeyAction.SwitchLanguage -> {
                 if (hasMultipleLanguages) nextLanguage() else systemActions?.switchToNextInputMethod()
                 afterKey()

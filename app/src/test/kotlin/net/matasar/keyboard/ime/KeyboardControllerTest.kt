@@ -8,12 +8,12 @@ import net.matasar.keyboard.input.InputDispatcher
 import net.matasar.keyboard.input.LatchState
 import net.matasar.keyboard.layout.Key
 import net.matasar.keyboard.layout.GlobeSide
-import net.matasar.keyboard.settings.GlobeKey
 import net.matasar.keyboard.layout.KeyAction
 import net.matasar.keyboard.layout.Languages
 import net.matasar.keyboard.layout.LayerId
 import net.matasar.keyboard.layout.LettersLayer
 import net.matasar.keyboard.layout.ModifierKey
+import net.matasar.keyboard.settings.GlobeKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -274,7 +274,7 @@ class KeyboardControllerTest {
         controller.globeKey = GlobeKey.PHONE_ONLY
         assertEquals(listOf("?123", "globe", ",", "English", ".", "enter"), phoneBottom().map { it.label })
         assertEquals(listOf("Fn", "Meta", ",", "English", ".", "Alt", "Ctrl"), wideBottom().map { it.label })
-        assertEquals(null, wideBottom().first { it.label == "Alt" }.fnAction)
+        assertNull(wideBottom().first { it.label == "Alt" }.fnAction)
         assertEquals("English", controller.displayLabel(wideBottom().first { it.action == KeyAction.Space }))
 
         // OFF: globe hidden on both boards, Meta on 60%, space still displays the active language name.
