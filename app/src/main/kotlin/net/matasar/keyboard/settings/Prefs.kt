@@ -17,6 +17,8 @@ import net.matasar.keyboard.layout.Languages
 import net.matasar.keyboard.layout.PortugueseSpelling
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -51,6 +53,10 @@ data class Settings(
     val foldToolbar: Boolean = true,
     /** Which buttons sit on the left and right sides of the top toolbar, in order. */
     val toolbar: ToolbarLayout = ToolbarLayout.DEFAULT,
+    /** Legacy backup-only field: never written, read by [sanitized] to carry old `voiceInput: false` over. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    internal val voiceInput: Boolean? = null,
     /** The keyboard the mic hands off to, by input method id; null picks one automatically. */
     val voiceKeyboard: String? = null,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
@@ -121,7 +127,8 @@ fun Settings.sanitized(): Settings {
         widthScale = widthScale.coerceIn(Settings.MIN_WIDTH_SCALE, 1f),
         wideWidthScale = wideWidthScale.coerceIn(Settings.MIN_WIDTH_SCALE, 1f),
         bottomPaddingDp = bottomPaddingDp.coerceIn(0, Settings.MAX_BOTTOM_PADDING_DP),
-        toolbar = toolbar.sanitized(),
+        toolbar = (if (voiceInput == false && toolbar == ToolbarLayout.DEFAULT) toolbar.remove(ToolbarButtonId.VOICE) else toolbar).sanitized(),
+        voiceInput = null,
         enabledLanguages = languages,
         currentLanguage = current.takeIf { it in languages } ?: languages.first(),
         portugueseSpelling = if (legacyPortuguese) PortugueseSpelling.BRAZIL else portugueseSpelling,

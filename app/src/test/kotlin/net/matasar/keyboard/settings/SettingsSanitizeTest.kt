@@ -87,7 +87,11 @@ class SettingsSanitizeTest {
         ).sanitized()
         assertEquals(listOf(ToolbarButtonId.SETTINGS, ToolbarButtonId.MACROS), dirty.toolbar.left)
         assertEquals(listOf(ToolbarButtonId.PASTE, ToolbarButtonId.HIDE, ToolbarButtonId.VOICE, ToolbarButtonId.PASSWORDS), dirty.toolbar.right)
-        // Old backup with voiceInput and no toolbar reads cleanly with default toolbar.
-        assertEquals(ToolbarLayout.DEFAULT, json.decodeFromString(Settings.serializer(), """{"voiceInput":false}""").toolbar)
+        // Old backup with voiceInput=false and no toolbar omits VOICE on restore.
+        val legacyOff = json.decodeFromString(Settings.serializer(), """{"voiceInput":false}""").sanitized()
+        assertEquals(ToolbarLayout.DEFAULT.remove(ToolbarButtonId.VOICE), legacyOff.toolbar)
+        // Old backup with voiceInput=true keeps VOICE.
+        val legacyOn = json.decodeFromString(Settings.serializer(), """{"voiceInput":true}""").sanitized()
+        assertEquals(ToolbarLayout.DEFAULT, legacyOn.toolbar)
     }
 }
