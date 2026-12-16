@@ -268,7 +268,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
                 controller.bulgarianLayout = settings.bulgarianLayout
                 controller.globeSide = settings.globeSide
                 controller.toolbar = settings.toolbar
-                controller.emoticonCategory = settings.emoticonCategory
                 preferredVoiceKeyboard = settings.voiceKeyboard
                 controller.suggestionsEnabled = settings.suggestions
                 // Only the field report reads this copy, which is written before any field opens;
@@ -771,7 +770,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
 
     override fun selectEmoticonCategory(id: String) {
         controller.emoticonCategory = id
-        lifecycleScope.launch { prefs.setEmoticonCategory(id) }
     }
 
     override fun openMacros() {
