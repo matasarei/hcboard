@@ -27,7 +27,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import net.matasar.keyboard.input.keyStrokeFor
 import net.matasar.keyboard.layout.BulgarianLayout
-import net.matasar.keyboard.layout.Emoticons
 import net.matasar.keyboard.layout.FieldMarks
 import net.matasar.keyboard.layout.GlobeSide
 import net.matasar.keyboard.layout.Key
@@ -548,9 +547,6 @@ class KeyboardController(
 
     /** Whether the plain-text smiles balloon anchored to the toolbar's text smiles button is open. */
     var emoticonBalloonOpen: Boolean by mutableStateOf(false)
-
-    /** Last selected category in the plain-text smiles balloon, persisted in [Prefs]. */
-    var emoticonCategory: String by mutableStateOf(Emoticons.DEFAULT_CATEGORY)
 
     /** The id of the macro playing now, for the sheet's Stop; null when none is. */
     var runningMacro: String? by mutableStateOf(null)

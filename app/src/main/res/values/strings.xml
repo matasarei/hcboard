@@ -113,8 +113,6 @@
     <string name="toolbar_button_hide">Hide keyboard</string>
     <string name="toolbar_button_emoji">Emoji</string>
     <string name="toolbar_button_emoticons">Text smiles</string>
-    <string name="emoticon_category_classic">Classic emoticons</string>
-    <string name="emoticon_category_kaomoji">Japanese kaomoji</string>
     <string name="emoji_category_smileys">Smileys and emotion</string>
     <string name="emoji_category_people">People and gestures</string>
     <string name="emoji_category_nature">Animals and nature</string>

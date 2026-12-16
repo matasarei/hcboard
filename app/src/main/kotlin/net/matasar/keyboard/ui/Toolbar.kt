@@ -58,7 +58,6 @@ interface ToolbarActions {
     fun toggleSettingsSheet()
     fun toggleEmojiBalloon()
     fun toggleEmoticonBalloon()
-    fun selectEmoticonCategory(id: String)
     fun openMacros()
     fun toggleDeveloperMode()
     fun toggleSuggestInApp()
