@@ -20,7 +20,7 @@
 
 hcboard is an on-screen keyboard for Android you can use all day: chats, messages, search boxes,
 forms. Type or glide across the letters, pick a word from the strip above the keys, and let a tap
-of space fix the typo you just made — in any of ten languages, with the phone's own colours,
+of space fix the typo you just made — in any of twenty-one languages, with the phone's own colours,
 light or dark.
 
 When you need more than letters, it is already there. Unfold the phone or pick up a tablet and you
@@ -112,14 +112,17 @@ from the password manager you already use, and the keyboard never shows or keeps
   The highlight (Enter, a locked Shift or Ctrl, the chips) follows your phone's colours, or pick
   red, orange, yellow, green, teal, blue, indigo, purple, pink or a neutral grey from the swatches
   under the theme.
-- **A toolbar that stays out of the way:** the gear (Developer mode, the number row and Settings,
-  the same sheet on every board, with the phone-only switches dimmed on a wide one), your password
-  manager and your macros on the left; the microphone (when a voice keyboard such as Google voice
-  typing is enabled; Settings picks which one when you have several, or turns the button off),
-  paste and hide on the right. On a phone the left buttons fold behind a › until you tap it, and
-  fold again when the keyboard hides (turn on Always show toolbar buttons, in Settings or the
-  gear's sheet, to keep them); wide screens always show them. While you type a word, its
-  suggestions take the whole strip; the chevron closes them.
+- **A toolbar you can arrange, and that stays out of the way:** by default, the gear (Developer
+  mode, the number row and Settings, the same sheet on every board, with the phone-only switches
+  dimmed on a wide one), your password manager and your macros sit on the left; the microphone
+  (shown when a voice keyboard such as Google voice typing is enabled), paste and hide sit on the
+  right. In **Settings → Feel → Configure toolbar**, you can reorder buttons, move them between
+  sides (up to four per side), remove any except the gear, pick which voice keyboard the microphone
+  uses when you have several, or add **Emoji** and **Text smiles** balloon buttons. On a phone the
+  larger side folds behind a chevron until you tap it, and folds again when the keyboard hides
+  (turn on Always show toolbar buttons, in Settings or the gear's sheet, to keep both sides open);
+  wide screens always show them. While you type a word, its suggestions take the whole strip; the
+  chevron closes them.
 - **Your password manager, one tap away.** Logins it offers appear above the keys. The key button
   can also fill a login into the field in front of you, open the manager, or change which one
   Android uses.
@@ -133,7 +136,8 @@ from the password manager you already use, and the keyboard never shows or keeps
 
 - **A 60% board on wide screens.** Foldables and tablets get every key of a standard 60% layout:
   the letters sit on the ANSI slots of the current language, punctuation that a long alphabet
-  displaces stays reachable through Fn, and both Cyrillic layouts fill the top row (ї, ъ). Its
+  displaces stays reachable through Fn, and Ukrainian and Russian fill all twelve top-row slots
+  (ї, ъ), while Bulgarian fills eleven (ч on `[`). Its
   edges are balanced so the letters sit nearer the middle of the screen, and it can split into a
   left and a right half: by itself where a hinge crosses the screen and on a phone turned sideways,
   or always, or never (Settings → Wide keyboard).
@@ -150,9 +154,7 @@ from the password manager you already use, and the keyboard never shows or keeps
 - **Macros built from blocks.** Snap together coloured blocks — type text (tick Secret to hide it),
   press a key such as Esc, F1 or Shift, a combination like Ctrl+Shift+T, random keys, repeat, wait,
   paste, copy the field to the clipboard — then play the macro into any field from the toolbar's
-  macro button (Settings → Macros). The editor has a field
-  to try a macro in before you use it. One comes built in: a password generator that types 16
-  random letters, digits and symbols.
+  macro button (Settings → Macros). The editor has a field to try a macro in before you use it.
 - **Backup to one file** (Settings → Backup): export your settings, custom words and macros to a
   file you save where you like, and import it on this phone or another. Import replaces all three,
   after asking.
@@ -173,15 +175,11 @@ from the password manager you already use, and the keyboard never shows or keeps
   username goes there and the password into that app's next password field, within 10 seconds;
   started from a password field or a terminal, only the password goes in. Then it is overwritten in
   memory. It is never written down, logged, or put into an Android message between apps.
-- **A generated password is typed, not kept.** The password generator's keys are made fresh on
-  each run and go straight into the field as key presses; they are not stored, logged or shown by
-  the keyboard, and word suggestions do not read them back.
 - **Macros are saved like your settings.** They stay on the phone, and like the settings they are
   part of Android's own backup of the app when you have backup turned on. A text marked Secret is
   hidden on screen and saved encrypted, with a key kept in the phone's own keystore that never
   leaves it: a backup carries only the encrypted form, so after restoring onto another phone you
-  type the secret again. Any other text is saved as you wrote it. The password generator makes new
-  passwords each time and saves none.
+  type the secret again. Any other text is saved as you wrote it.
 - **Copying a field is your macro's doing, and never a password field's.** A Copy field block puts
   the field's text on the clipboard when the macro plays it, and does nothing in a password field.
   When the macro also types a secret or random keys, the copy is marked sensitive, so Android
@@ -219,7 +217,7 @@ After installing the APK, open **hcboard** from your app launcher. The setup scr
 
 Or with adb:
 ```
-adb install -r hcboard-release.apk
+adb install -r hcboard-vX.Y.Z.apk
 ```
 
 ## Build
@@ -250,8 +248,8 @@ under Settings → About → Open-source licences.
 | UI toolkit and libraries | [AndroidX](https://developer.android.com/jetpack/androidx) and Jetpack Compose, Material 3 | Apache-2.0 |
 | Language | [Kotlin](https://kotlinlang.org/) | Apache-2.0 |
 
-Design references, not code: the layout follows Gboard's proportions and the feel follows the
-iPhone keyboard; nothing from either was copied.
+Design references, not code: the phone layout and feel follow the iPhone keyboard in Material 3's
+look; nothing was copied.
 
 ## Contributing
 
