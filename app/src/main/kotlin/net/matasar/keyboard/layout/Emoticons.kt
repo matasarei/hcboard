@@ -16,6 +16,36 @@ object Emoticons {
 
     const val DEFAULT_CATEGORY = "classic"
 
+    /** Single curated list ordered by real-world frequency: short classic smiles first, then top kaomoji. */
+    val all: List<String> = listOf(
+        // Simple (short form only, no redundant nose pairs).
+        ":)", ";)", ":D", ":P", ":(", ":/", ":|", ":'(", "XD",
+        "<3", "</3", "\\o/", "^_^", "-_-", ">_<", "T_T", "o_O",
+        // Top kaomoji ranked by usage.
+        """¯\_(ツ)_/¯""",
+        "( ͡° ͜ʖ ͡°)",
+        "(╯°□°)╯︵ ┻━┻",
+        "┬─┬ノ( º _ ºノ)",
+        "ಠ_ಠ",
+        "(◕‿◕)",
+        "(≧▽≦)",
+        "＼(^o^)／",
+        "(づ｡◕‿‿◕｡)づ",
+        "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧",
+        "(⌐■_■)",
+        "(¬_¬)",
+        "(╥﹏╥)",
+        "(ಥ_ಥ)",
+        "(⊙_⊙)",
+        "(/ω\\)",
+        "ʕ•ᴥ•ʔ",
+        "(=^･ω･^=)",
+        "(☞ﾟヮﾟ)☞",
+        "ᕦ(ò_óˇ)ᕤ",
+        "ᕕ( ᐛ )ᕗ",
+        "m(_ _)m",
+    )
+
     val categories: List<EmoticonCategory> = listOf(
         EmoticonCategory(
             id = "classic",

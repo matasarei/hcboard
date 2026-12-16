@@ -2,28 +2,30 @@ package net.matasar.keyboard.layout
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class EmoticonsTest {
 
     @Test
-    fun `catalog has classic and kaomoji categories with unique non-blank entries`() {
-        assertEquals(listOf("classic", "kaomoji"), Emoticons.categories.map { it.id })
-        for (category in Emoticons.categories) {
-            assertTrue(category.tabText.isNotBlank())
-            assertTrue(category.items.size >= 30, "Category ${category.id} should have a rich popular set")
-            assertTrue(category.items.all { it.isNotBlank() })
-            assertEquals(
-                category.items.size,
-                category.items.distinct().size,
-                "Category ${category.id} contains duplicate emoticons",
-            )
-        }
-        val classic = Emoticons.categories.first { it.id == "classic" }.items
-        val kaomoji = Emoticons.categories.first { it.id == "kaomoji" }.items
-        assertTrue(":-)" in classic)
-        assertTrue("<3" in classic)
-        assertTrue("""¯\_(ツ)_/¯""" in kaomoji)
-        assertTrue("(╯°□°)╯︵ ┻━┻" in kaomoji)
+    fun `curated list has short simple smiles first, top kaomoji next, and no duplicates`() {
+        val items = Emoticons.all
+        assertEquals(39, items.size)
+        assertTrue(items.all { it.isNotBlank() })
+        assertEquals(items.size, items.distinct().size, "Emoticons.all contains duplicates")
+
+        // Short classic forms only (no redundant nose duplicates like :-)).
+        assertEquals(":)", items.first())
+        assertFalse(":-)" in items)
+        assertFalse(":-D" in items)
+        assertFalse(":-(" in items)
+
+        // Most popular kaomoji come right after the simple smiles.
+        val shrugIndex = items.indexOf("""¯\_(ツ)_/¯""")
+        val lennyIndex = items.indexOf("( ͡° ͜ʖ ͡°)")
+        val flipIndex = items.indexOf("(╯°□°)╯︵ ┻━┻")
+        assertTrue(shrugIndex in 15..20, "Shrug should appear right after simple smiles, was at $shrugIndex")
+        assertTrue(lennyIndex > shrugIndex)
+        assertTrue(flipIndex > lennyIndex)
     }
 }
